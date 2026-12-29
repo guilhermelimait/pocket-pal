@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Pocket Pal • Avatar Studio</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><h1><svg viewBox="0 0 42 42" width="40" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="14" fill="#ff7952"/><path d="M14 15v4m14-4v4M14 26q7 8 14 0" fill="none" stroke="#262435" stroke-width="3.5" stroke-linecap="round"/></svg>Pocket Pal</h1>
+<button id="save" class="dark">↓ &nbsp; Save PNG</button></header>
+<main>
+<section id="studio" aria-label="Avatar preview">
+<div class="tools"><button id="reset">↺ &nbsp;Reset</button><button id="random">⚄ &nbsp;Shuffle</button></div>
+<canvas id="view" aria-label="Drag to rotate, scroll to zoom" tabindex="0"></canvas>
+<div class="bottom"><button id="spin" aria-pressed="false">⟳ &nbsp;Spin</button><span>Drag to rotate</span><div><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button></div></div>
+</section>
+<aside>
+<h2>Make it yours</h2>
+<label id="upload">↑ &nbsp; Create from photo<input type="file" id="photo" accept="image/png,image/jpeg,image/webp"></label>
+<p id="status" role="status">Drop a portrait here. Photos stay on this device.</p>
+<nav aria-label="Customize"></nav><div id="panel"></div>
+</aside></main>
+<footer><span>POCKET PAL &nbsp; / &nbsp; 3D AVATAR STUDIO</span><div><button id="load">Open design</button><input hidden type="file" id="json" accept=".json"><button id="export">Save design</button></div></footer>
+<script src="vendor/three.min.js"></script><script type="module" src="app.js"></script>
+</body></html>
+
