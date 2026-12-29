@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const groups={
   Face:['skin','width','eyes','spacing','smile'],
   Style:['style','hair','iris','frames'],
-  Outfit:['shirt']
+  Outfit:['shirt','pants']
 };
 const settings={
   skin:['Skin tone','#ffdfbf','#f8c298','#e7a477','#bf7853','#965238','#68392c','#452d27'],
@@ -14,6 +14,7 @@ const settings={
   hair:['Hair color','#402832','#211d22','#804226','#b55d3b','#f4be69','#c5bec8','#8952bc'],
   iris:['Eye color','#39272a','#171621','#77442d','#5f7647','#426a85','#64546b'],
   frames:['Glasses','None','Black','Gold'],
+  pants:['Pants','#344268','#262733','#487bb0','#966345','#4c6352','#804059','#dac7a4'],
   shirt:['Sweater','#ff643b','#6979fe','#3cab91','#f3ac32','#fa83aa','#363449','#faf3de']
 };
 const defaults=Object.fromEntries(Object.entries(settings).map(([k,a])=>[k,typeof a[1]==='number'?a[3]:a[1]]));
@@ -98,6 +99,8 @@ $('json').onchange=async e=>{
   try{
     if(file.size>50000)throw Error();
     const data=JSON.parse(await file.text());
+    // Original version 1 designs predate the pants palette.
+    if(data.avatar && !Object.hasOwn(data.avatar, "pants"))data.avatar.pants=defaults.pants;
     if(data.version!==1||!Object.keys(settings).every(k=>Object.hasOwn(data.avatar,k)))throw Error();
     request++;update(data.avatar);$('status').textContent='Design opened.';
   }catch{$('status').textContent='Choose a valid Pocket Pal JSON design.'}

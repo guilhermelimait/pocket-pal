@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "avatar": {
+    "skin": "#965238",
+    "width": 100,
+    "eyes": 100,
+    "spacing": 35,
+    "smile": 9,
+    "style": "Curls",
+    "hair": "#f4be69",
+    "iris": "#39272a",
+    "frames": "None",
+    "pants": "#4c6352",
+    "shirt": "#ff643b"
+  }
+}

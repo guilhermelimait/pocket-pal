@@ -31,12 +31,24 @@ export function studio(canvas) {
     const {skin,hair,shirt,style}=p, w=p.width/100, ink='#29212c';
     const z=(x,y)=>.94*Math.sqrt(Math.max(.01,1-(x/w)**2-((y-.7)/1.07)**2));
     part(skin,0,.7,0,w,1.07,.94);
-    part(shirt,0,-.8,0,.63,.74,.46);
+    // Profiles run bottom to top. Each ring is [radius, height].
+    function garment(color,x,depth,rings){
+      const shape=rings.map(([r,y])=>new T.Vector2(r,y));
+      part(color,x,0,0,1,1,depth,new T.LatheGeometry(shape,48));
+    }
+    garment(shirt,0,.76,[[0,-1.08],[.53,-1.08],[.58,-1.065],[.61,-1.02],
+      [.62,-.91],[.59,-.64],[.55,-.49],[.46,-.36],[.32,-.29],[0,-.29]]);
+    garment(p.shirt,0,.76,[[.54,-1.105],[.58,-1.105],[.596,-1.09],[.596,-1.03],[.58,-1.01]]);
+    garment(p.pants,0,.72,[[0,-1.36],[.32,-1.35],[.46,-1.30],[.53,-1.23],
+      [.55,-1.16],[.55,-1.03],[0,-1.03]]);
     part(shirt,0,-.34,0,.48,.16,.43);
     for(const s of [-1,1]){
       part(skin,s*w,.58,0,.165,.235,.14);
       part('#df886e',s*w,.58,.11,.08,.135,.04);
-      part('#383650',s*.265,-1.49,0,.225,.407,.25);
+      garment(p.pants,s*.276,1.15,[[0,-1.76],[.195,-1.76],[.217,-1.73],
+        [.221,-1.63],[.253,-1.36],[.263,-1.23],[.228,-1.12],[0,-1.12]]);
+      garment(p.pants,s*.276,1.15,[[.19,-1.735],[.23,-1.735],[.236,-1.72],
+        [.236,-1.655],[.225,-1.64]]);
       part('#fff9ec',s*.278,-1.815,.076,.266,.17,.39);
       part(shirt,s*.62,-.80,0,.208,.47,.235).rotation.z=s*.33;
       part(skin,s*.764,-1.18,.025,.166,.216,.172);
@@ -103,4 +115,3 @@ export function studio(canvas) {
       const data=canvas.toDataURL();shadow.visible=true;resize();previousAngle=null;return data;
     }};
 }
-

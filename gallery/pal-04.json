@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "avatar": {
+    "skin": "#bf7853",
+    "width": 94,
+    "eyes": 104,
+    "spacing": 31,
+    "smile": 9,
+    "style": "Bob",
+    "hair": "#211d22",
+    "iris": "#77442d",
+    "frames": "Gold",
+    "pants": "#262733",
+    "shirt": "#6979fe"
+  }
+}
