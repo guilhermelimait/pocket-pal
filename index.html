@@ -2,23 +2,40 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,"><title>Pocket Pal • Avatar Studio</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head><body>
 <header><h1><svg viewBox="0 0 42 42" width="40" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="14" fill="#ff7952"/><path d="M14 15v4m14-4v4M14 26q7 8 14 0" fill="none" stroke="#262435" stroke-width="3.5" stroke-linecap="round"/></svg>Pocket Pal</h1>
 <button id="save" class="dark">↓ &nbsp; Save PNG</button></header>
 <main>
-<section id="studio" aria-label="Avatar preview">
+<div class="left"><section id="studio" aria-label="Avatar preview">
 <div class="tools"><button id="reset">↺ &nbsp;Reset</button><button id="random">⚄ &nbsp;Shuffle</button></div>
 <canvas id="view" aria-label="Drag to rotate, scroll to zoom" tabindex="0"></canvas>
-<div class="bottom"><button id="spin" aria-pressed="false">⟳ &nbsp;Spin</button><span>Drag to rotate</span><div><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button></div></div>
+<div class="bottom"><button id="spin" aria-pressed="false">⟳ &nbsp;Spin</button><button id="pause">Pause</button><div><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button></div></div>
 </section>
+<div class="bar"><label for="motion">Motion</label><select id="motion"></select><button id="pair">+ Add pal</button><button id="switcher" hidden>Edit pal 2</button></div>
+<details><summary>Photo studio &amp; animation</summary>
+<div class="grid">
+<label>Background <input type="color" id="bg" value="#cabbff"></label>
+<label><input type="checkbox" id="transparent" checked> Transparent PNG</label>
+<label>Camera tilt <input type="range" id="tilt" min="-25" max="40" value="4"></label>
+<label>Key light <input type="range" id="light" min="0" max="220" value="105"></label>
+<label><input type="checkbox" id="shadow" checked> Floor shadows</label>
+<button id="center">Reset camera</button>
+<button id="gif">Save GIF</button><button id="video">Save video</button>
+</div></details>
+<details><summary>Print a figurine</summary>
+<p>Exports the selected pal standing on a base. Check small features and supports in your slicer.</p>
+<div class="grid"><label>Overall height<select id="mm"><option>50</option><option selected>75</option><option>100</option></select></label>
+<label>Base name<input id="name" maxlength="12" placeholder="Optional"></label>
+<button id="stl">Save STL</button><button id="mf">4-color 3MF</button></div></details></div>
 <aside>
-<h2>Make it yours</h2>
+<h2 id="heading">Make it yours</h2>
 <label id="upload">↑ &nbsp; Create from photo<input type="file" id="photo" accept="image/png,image/jpeg,image/webp"></label>
 <p id="status" role="status">Drop a portrait here. Photos stay on this device.</p>
 <nav aria-label="Customize"></nav><div id="panel"></div>
 </aside></main>
-<footer><span>POCKET PAL &nbsp; / &nbsp; 3D AVATAR STUDIO</span><div><button id="load">Open design</button><input hidden type="file" id="json" accept=".json"><button id="export">Save design</button></div></footer>
-<script src="vendor/three.min.js"></script><script type="module" src="app.js"></script>
+<dialog id="busy"><strong id="job"></strong><p>Keep this tab visible until the download starts.</p></dialog><footer><span>POCKET PAL &nbsp; / &nbsp; 3D AVATAR STUDIO</span><div><button id="load">Open design</button><input hidden type="file" id="json" accept=".json"><button id="export">Save design</button></div></footer>
+<script src="vendor/three.min.js"></script><script type="module" src="app.js?v=3"></script>
 </body></html>
+
 

@@ -1,0 +1,233 @@
+const T=window.THREE, PI=Math.PI;
+const ball=new T.SphereGeometry(1,32,22);
+function joint(parent,x=0,y=0,z=0){
+  const node=new T.Group();node.position.set(x,y,z);parent.add(node);return node;
+}
+export function dispose(group){
+  group.traverse(o=>{if(o.isMesh){if(o.geometry!==ball)o.geometry.dispose();o.material.dispose()}});
+  group.clear();
+}
+export function character(p){
+  const base=new T.Group(),body=joint(base),head=joint(body,0,-.27),legs=[],arms=[],eyes=[];
+  const covered=['Cap','Beanie'].includes(p.hat);
+  const style=covered&&['Bun','Double buns','Mohawk','Coils','Fade','Curls'].includes(p.style)?'Buzz':p.style;
+  const {skin,hair,shirt,accent}=p, w=p.width/100, ink='#29212c',gold='#ecb044';
+  const tee=p.top==='T-shirt',coat=p.top==='Jacket',hood=p.top==='Hoodie';
+  const breadth=p.build/100,height=p.height/100;
+  const trunk=joint(body);trunk.scale.x=breadth;
+  let parent=trunk;
+  function part(c,x,y,z,a,b,d,geo=ball){
+    const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:c,roughness:.7,side:T.DoubleSide}));
+    m.scale.set(a,b,d);m.position.set(x,y,z);parent.add(m);return m;
+  }
+  function box(c,x,y,z,a,b,d){return part(c,x,y,z,a,b,d,new T.BoxGeometry(2,2,2))}
+  function line(c,points,r){
+    const curve=new T.CatmullRomCurve3(points.map(q=>new T.Vector3(...q)));
+    part(c,0,0,0,1,1,1,new T.TubeGeometry(curve,Math.max(6,points.length*4),r,8,false));
+    for(const q of [points[0],points.at(-1)])part(c,...q,r,r,r);
+  }
+  function shape(c,rings,depth=1){
+    const pts=rings.map(([r,y])=>new T.Vector2(r,y));
+    part(c,0,0,0,1,1,depth,new T.LatheGeometry(pts,36));
+  }
+  const dress=p.bottom==='Dress', skirt=dress||p.bottom==='Skirt';
+  const lower=dress?shirt:p.pants;
+  shape(shirt,[[0,-1.08],[.55,-1.08],[.61,-1.03],[.62,-.91],[.59,-.64],[.55,-.49],[.46,-.36],[0,-.24]],.76);
+  part(shirt,0,-.34,0,.48,.16,.43);
+  shape(lower,[[0,-1.35],[.36,-1.34],[.51,-1.27],[.56,-1.14],[.55,-1.01],[0,-1.01]],.72);
+  if(skirt)shape(lower,[[0,-1.42],[.73,-1.42],[.72,-1.38],[.59,-.98],[.54,-.94],[0,-.94]],.81);
+  if(hood){
+    part(shirt,0,-.38,-.31,.61,.32,.4);
+    part(shirt,0,-.9,.41,.32,.13,.084);
+    for(const s of [-1,1])line('#fff4de',[[s*.108,-.37,.415],[s*.14,-.68,.46]],.018);
+  }
+  if(coat){
+    box(ink,0,-.735,.415,.04,.325,.06);
+    for(const s of [-1,1])line(accent,[[s*.23,-.33,.36],[s*.09,-.62,.45]],.033);
+  }
+  if(p.pattern==='Stripes')for(const [y,r] of [[-.64,.59],[-.81,.615],[-.98,.62]])
+    shape(accent,[[0,y-.034],[r+.008,y-.034],[r+.008,y+.034],[0,y+.034]],.77);
+  if(p.pattern==='Dots')for(let j=0;j<3;j++)for(let i=-2;i<=2;i++){
+    const x=i*.176+.03*(j%2);part(accent,x,-.62-j*.16,.456*Math.sqrt(1-(x/.6)**2),.038,.038,.03);
+  }
+  if(p.pattern==='Star'){
+    const star=new T.Shape();
+    for(let i=0;i<10;i++){
+      const a=i*PI/5,r=i%2?.1:.21;star[i?'lineTo':'moveTo'](r*Math.sin(a),r*Math.cos(a));
+    }
+    star.closePath();part(accent,0,-.73,.39,1,1,1,new T.ExtrudeGeometry(star,{depth:.1,bevelEnabled:false}));
+  }
+  if(p.pattern==='Heart'){
+    for(const s of [-1,1])part(accent,s*.069,-.726,.454,.104,.176,.052).rotation.z=-s*.56;
+  }
+  if(p.bag==='Backpack'){
+    part(accent,0,-.78,-.56,.54,.56,.295);box(accent,0,-.8,-.555,.428,.369,.23);
+    part(ink,0,-.93,-.781,.34,.19,.115);
+    for(const s of [-1,1])line(accent,[[s*.37,-.91,.37],[s*.415,-.465,.326],[s*.434,-.32,-.02],[s*.38,-.62,-.56]],.059);
+  }
+  if(['Shoulder bag','Handbag'].includes(p.bag)){
+    const cross=p.bag==='Shoulder bag';
+    line(ink,cross?[[-.43,-.35,.20],[-.17,-.55,.47],[.23,-.83,.47],[.65,-1.04,.375]]:
+      [[.5,-1.19,.39],[.7,-.91,.39],[.91,-1.19,.39]],.037);
+    box(accent,.70,-1.31,.4,.247,.202,.101);part(gold,.70,-1.29,.50,.057,.048,.025);
+  }
+  if(p.neck==='Scarf'){
+    part(accent,0,-.33,0,.598,.17,.549);box(accent,-.28,-.61,.457,.10,.245,.052).rotation.z=-.16;
+  }else if(p.neck==='Necklace'){
+    line(gold,[[-.4,-.33,.3],[0,-.62,.474],[.4,-.33,.3]],.026);part(gold,0,-.645,.48,.076,.085,.03);
+  }
+  for(const s of [-1,1]){
+    const hip=joint(body,s*.276*breadth,-1.18),knee=joint(hip,0,-.318),foot=joint(knee,0,-.31);
+    legs.push({hip,knee,foot,s});
+    const bare=skirt||p.bottom==='Shorts';
+    parent=hip;
+    part(lower,0,-.116,0,.253,.277,.286);
+    if(!skirt)shape(lower,[[0,-.32],[.238,-.32],[.262,-.04],[0,.09]],1.127);
+    parent=knee;
+    const leg=bare?skin:lower;
+    part(leg,0,-.066,0,bare?.165:.227,.212,bare?.187:.252);
+    if(!bare)shape(lower,[[0,-.255],[.221,-.255],[.237,-.226],[.23,0],[0,.068]],1.14);
+    if(p.bottom==='Jeans'){
+      box('#d39761',s*.218,-.095,.079,.014,.135,.026);
+      part(new T.Color(p.pants).lerp(new T.Color('#ffffff'),.29),0,-.209,0,.239,.064,.272);
+    }
+    parent=foot;
+    const sandal=p.shoes==='Sandals';
+    part(sandal?skin:p.sole,0,-.02,.079,.263,.147,.38);
+    part(sandal?accent:'#fff9ec',0,-.119,.08,.269,.069,.389);
+    if(p.shoes==='Boots')part(p.sole,0,.136,0,.254,.23,.301);
+    if(sandal)part(p.sole,0,-.03,.22,.266,.16,.105);
+    if(p.shoes==='Sneakers')for(const z of [.2,.28])box('#ffffff',0,.103,z,.105,.017,.024);
+    const arm=joint(body,s*.505*breadth,-.49),elbow=joint(arm,0,-.359),hand=joint(elbow,0,-.354);
+    arms.push({arm,elbow,hand,s});
+    parent=arm;part(shirt,0,-.156,0,.199,.328,.211);
+    parent=elbow;part(tee?skin:shirt,0,-.119,0,tee?.133:.17,.239,tee?.148:.18);
+    if(s<0&&p.watch==='On'){
+      part(ink,0,-.266,0,.18,.07,.19);box(gold,0,-.266,.173,.088,.071,.027);
+    }
+    parent=hand;
+    const glove=p.gloves==='On'?accent:skin;
+    part(glove,0,0,0,.155,.187,.158);
+    const thumb=part(glove,-s*.104,.027,.097,.077,.101,.078);
+    arms.at(-1).thumb=thumb;
+    if(s>0&&p.prop!=='None'){
+      if(p.prop==='Coffee'){
+        part('#fff2d6',0,.083,.237,.144,.19,.144,new T.CylinderGeometry(1,.8,2,24));
+        part(ink,0,.267,.237,.16,.038,.16);
+      }else if(p.prop==='Phone'){
+        box(ink,0,.095,.16,.117,.21,.03);box('#8fe0dc',0,.101,.193,.098,.17,.01);
+      }else{
+        box(accent,.037,.04,.189,.19,.222,.06);box('#ffedc5',.05,.04,.189,.184,.198,.049);
+      }
+    }
+  }
+  parent=joint(head,0,.27);
+  const z=(x,y)=>.94*Math.sqrt(Math.max(.01,1-(x/w)**2-((y-.7)/1.07)**2));
+  part(skin,0,.7,0,w,1.07,.94);
+  for(const s of [-1,1]){
+    part(skin,s*w,.58,0,.165,.235,.14);
+    part('#df886e',s*w,.58,.11,.08,.135,.04);
+    if(p.earrings==='On')part(gold,s*w,.395,.12,.064,.08,.063);
+    const x=s*p.spacing/100,r=p.eyes/100;
+    const eye=joint(parent,x,.675,z(x,.675));eyes.push(eye);
+    const face=parent;parent=eye;
+    part(p.iris,0,0,0,.101*r,.154*r,.065);
+    part('#ffffff',-.025,.052,.061,.026,.026,.015);
+    parent=face;
+    const tilt=p.brows==='Angled'?.06:p.mood==='Sad'?-.055:0;
+    line(hair,[-1,0,1].map(t=>{
+      const u=x+t*.109,v=.955+tilt*s*t+(!t&&p.brows!=='Straight'?.044:0);
+      return [u,v,z(u,v)+.021];
+    }),p.brows==='Bold'?.056:.032);
+    const cheek=s*.55*w;
+    if(p.cheeks==='Blush')part(new T.Color(skin).lerp(new T.Color('#ff6774'),.42),cheek,.43,z(cheek,.43),.128,.059,.028).rotation.y=s*.6;
+    if(p.cheeks==='Freckles')for(let i=0;i<6;i++){
+      const u=cheek+(i%3-1)*.075,v=.414+Math.sin(i*4)*.06;
+      part('#954d33',u,v,z(u,v),.018,.018,.018);
+    }
+    if(p.frames!=='None'){
+      const shade=p.frames==='Shades',clear=p.frames==='Crystal';
+      const frame=p.frames==='Gold'?gold:clear?'#c4e5e9':ink;
+      part(frame,x,.67,1.004,1,1,1,new T.TorusGeometry(.279,.024,10,40));
+      if(shade||clear){
+        const lens=part('#272b44',x,.67,1.004,.279,.279,.027);
+        if(clear){lens.material.transparent=true;lens.material.opacity=.085;lens.material.depthWrite=false}
+      }
+      line(frame,[[x+s*.279,.67,1.004],[s*w,.68,.11]],.023);
+      line(frame,[[x-s*.279,.67,1.004],[0,.69,1.004]],.022);
+    }
+    if(['Mustache','Beard'].includes(p.beard))
+      part(hair,s*.097,.35,z(.097,.35)+.035,.13,.048,.045).rotation.z=-s*.22;
+  }
+  if(p.beard==='Beard'||p.beard==='Stubble'){
+    const c=p.beard==='Stubble'?new T.Color(skin).lerp(new T.Color(hair),.43):hair;
+    for(let i=-14;i<=14;i++){
+      const x=w*i*.05,y=.019+.35*(i/14)**2;
+      part(c,x,y,z(x,y),.109,p.beard==='Beard'?.159:.075,.083);
+    }
+  }
+  const nose=p.nose/100;
+  part(skin,0,.49,.913,.092*nose,.084*nose,.093*nose);
+  const mouth=joint(parent,0,.238,z(0,.238));
+  const face=parent;parent=mouth;
+  const smile=p.mood==='Happy'?.128:p.mood==='Sad'?-.087:p.mood==='Calm'?0:p.smile/100;
+  if(p.mood==='Surprised')part(ink,0,0,.017,.079,.084,.041);
+  else line(ink,[-1,-.5,0,.5,1].map(t=>{
+    const x=t*.178,y=smile*t*t;return [x,y,z(x,y+.238)-z(0,.238)+.018];
+  }),.024);
+  const open=part(ink,0,.017,.019,.158,.093,.042);open.visible=false;parent=face;
+  if(style!=='Bald'){
+    const short=['Buzz','Fade','Mohawk'].includes(style);
+    if(short){
+      part(hair,0,1.284,-.055,1.006*w,.57,.843);
+      if(style==='Fade')part(hair,0,1.576,.244,.858*w,.398,.58);
+      if(style==='Mohawk')for(let i=-3;i<=3;i++)part(hair,0,1.88-.043*i*i,i*.235,.177,.345,.216);
+    }else{
+      part(hair,0,.99,-.24,w*1.065,1.01,.92);
+      const long=['Bob','Long','Waves'].includes(style);
+      if(long)part(hair,0,style==='Bob'?.52:.29,-.43,w*1.13,style==='Bob'?1.19:1.41,.76);
+      for(const s of [-1,1]){
+        part(hair,s*.91*w,long?.62:1,.16,.176,long?.87:.42,.32);
+        if(style==='Pigtails'||style==='Double buns')
+          part(hair,s*w,style==='Pigtails'?.97:1.63,-.25,.406,style==='Pigtails'?.656:.407,.39);
+        if(style==='Braids'||style==='Waves')for(let i=0;i<9;i++)
+          part(hair,s*(w+.062*Math.cos(i*2)),1.18-i*.187,.26,.18,.218,.193);
+      }
+      if(style==='Bun')part(hair,0,1.936,-.32,.497,.455,.481);
+      if(style==='Ponytail')part(hair,0,.8,-1.082,.397,.896,.389).rotation.x=.31;
+      if(['Curls','Coils'].includes(style)){
+        for(let i=0;i<11;i++){
+          const a=PI*i/10;
+          part(hair,w*.915*Math.cos(a),1.2+.49*Math.sin(a),.434,.27,.29+i%2*.06,.34);
+          if(style==='Coils')part(hair,w*1.044*Math.cos(a),1.232+.66*Math.sin(a),-.065,.382,.409,.543);
+        }
+      }else if(style==='Fringe'){
+        for(let i=-3;i<=3;i++)part(hair,i*.233*w,1.48-.019*i*i,.68-.04*i*i,.231,.355,.27);
+      }else{
+        const s=style==='Side part'?-1:1;
+        part(hair,-s*.307*w,1.534,.525,.737*w,.344,.45).rotation.z=s*.28;
+        part(hair,s*.58*w,1.46,.441,.48*w,.303,.415).rotation.z=-s*.49;
+      }
+    }
+  }
+  if(p.hat==='Headphones'){
+    const arc=Array.from({length:19},(_,i)=>[w*1.147*Math.cos(i*PI/18),.69+1.348*Math.sin(i*PI/18),0]);
+    line(ink,arc,.073);
+    for(const s of [-1,1]){
+      part(ink,s*w*1.116,.625,0,.187,.345,.318);
+      part(accent,s*w*1.193,.625,0,.15,.285,.255);
+    }
+  }else if(p.hat!=='None'){
+    const cap=p.hat==='Cap';
+    part(accent,0,1.48,0,w*1.093,.736,1.105);
+    if(cap)part(accent,0,1.37,.885,.905,.087,.655);
+    else{
+      part(accent,0,1.39,0,w*1.142,.274,1.155);
+      part('#fff9ec',0,2.184,0,.237,.223,.227);
+    }
+  }
+  const kiss=joint(body);parent=kiss;
+  if(p.action==='Blow kiss')for(const s of [-1,1])
+    part('#ff486a',s*.06,0,0,.088,.148,.054).rotation.z=-s*.56;
+  return {base,body,head,legs,arms,eyes,mouth,open,height,p,kiss};
+}
