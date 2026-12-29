@@ -1,5 +1,5 @@
-import {character,dispose} from './character.js?v=31';
-import {pose} from './motion.js?v=31';
+import {character,dispose} from './character.js?v=32';
+import {pose} from './motion.js?v=32';
 // All dimensions are in scene units. Positive Z faces the camera.
 const T = window.THREE;
 export function studio(canvas) {
@@ -47,8 +47,7 @@ export function studio(canvas) {
     camera.position.set(0,.19+9*Math.sin(angle),9*Math.cos(angle));camera.lookAt(0,.19,0);
     rigs.forEach((r,i)=>{
       pose(r,t);
-      const j=['Jump','Celebrate'].includes(r.p.action);
-      floor.children[i].material.opacity=j?.18-.18*Math.max(0,r.body.position.y):.18;
+      floor.children[i].material.opacity=.18*(1-r.airborne);
     });
     floor.visible=shadows&&(!!background||!opaque);
     scene.background=background||(opaque?new T.Color('#ded7ff'):null);

@@ -28,7 +28,7 @@ export function character(p){
   }
   function shape(c,rings,depth=1){
     const pts=rings.map(([r,y])=>new T.Vector2(r,y));
-    part(c,0,0,0,1,1,depth,new T.LatheGeometry(pts,36));
+    return part(c,0,0,0,1,1,depth,new T.LatheGeometry(pts,36));
   }
   const dress=p.bottom==='Dress', skirt=dress||p.bottom==='Skirt';
   const lower=dress?shirt:p.pants;
@@ -77,27 +77,45 @@ export function character(p){
     line(gold,[[-.4,-.33,.3],[0,-.62,.474],[.4,-.33,.3]],.026);part(gold,0,-.645,.48,.076,.085,.03);
   }
   for(const s of [-1,1]){
-    const hip=joint(body,s*.276*breadth,-1.18),knee=joint(hip,0,-.318),foot=joint(knee,0,-.31);
-    legs.push({hip,knee,foot,s});
-    const bare=skirt||p.bottom==='Shorts';
-    parent=hip;
-    part(lower,0,-.116,0,.253,.277,.286);
-    if(!skirt)shape(lower,[[0,-.32],[.238,-.32],[.262,-.04],[0,.09]],1.127);
-    parent=knee;
+    // Keep the shoes apart even at the narrowest body setting.
+    const hip=joint(body,s*Math.max(.27,.276*breadth),-1.18),knee=joint(hip,0,-.318),foot=joint(knee,0,-.31);
+    const bare=skirt||p.bottom==='Shorts',boot=p.shoes==='Boots',sandal=p.shoes==='Sandals';
     const leg=bare?skin:lower;
-    part(leg,0,-.066,0,bare?.165:.227,.212,bare?.187:.252);
-    if(!bare)shape(lower,[[0,-.255],[.221,-.255],[.237,-.226],[.23,0],[0,.068]],1.14);
-    if(p.bottom==='Jeans'){
-      box('#d39761',s*.218,-.095,.079,.014,.135,.026);
-      part(new T.Color(p.pants).lerp(new T.Color('#ffffff'),.29),0,-.209,0,.239,.064,.272);
+    parent=hip;
+    // Round the thigh into the knee instead of rotating a square trouser hem.
+    if(bare)shape(lower,[[0,-.203],[.196,-.203],[.217,-.184],[.239,-.063],[.225,.05],[0,.105]],1.08);
+    else shape(lower,[[0,-.351],[.129,-.33],[.185,-.275],[.23,-.145],[.244,-.04],
+      [.223,.045],[.149,.104],[0,.12]],1.08);
+    parent=knee;
+    const radius=bare?.157:.193;
+    part(leg,0,0,0,radius,radius,radius);
+    if(bare){parent=hip;part(skin,0,-.246,0,.158,.147,.158);parent=knee}
+    // End the fabric inside the boot, without the external denim cuff.
+    const hem=boot?.145:.272;
+    shape(leg,[[0,-hem],[radius*.8,-hem],[radius*.94,-hem+.035],
+      [radius,-.025],[radius,0],[0,.025]],1.02);
+    if(boot){
+      // Shaft and rim follow the tibia. The rounded ankle overlaps the shoe
+      // throughout flexion, while the sole can stay planted independently.
+      const rim=new T.Color(p.sole).multiplyScalar(.69);
+      shape(p.sole,[[0,-.328],[.169,-.323],[.201,-.287],[.214,-.155],
+        [.221,-.096],[.211,-.081],[0,-.081]],1.04).name='boot-shaft';
+      shape(rim,[[0,-.138],[.226,-.138],[.233,-.128],[.233,-.083],
+        [.224,-.071],[0,-.071]],1.04);
+    }else if(p.bottom==='Jeans'){
+      box('#d39761',s*.18,-.116,.038,.012,.093,.017);
+      shape(new T.Color(p.pants).lerp(new T.Color('#ffffff'),.29),
+        [[0,-.227],[.194,-.227],[.202,-.212],[.202,-.164],[.195,-.159],[0,-.159]],1.03);
     }
     parent=foot;
-    const sandal=p.shoes==='Sandals';
-    part(sandal?skin:p.sole,0,-.02,.079,.263,.147,.38);
-    part(sandal?accent:'#fff9ec',0,-.119,.08,.269,.069,.389);
-    if(p.shoes==='Boots')part(p.sole,0,.136,0,.254,.23,.301);
-    if(sandal)part(p.sole,0,-.03,.22,.266,.16,.105);
-    if(p.shoes==='Sneakers')for(const z of [.2,.28])box('#ffffff',0,.103,z,.105,.017,.024);
+    const upper=sandal?skin:p.sole;
+    part(upper,0,.005,-.015,.217,.151,.221);
+    part(upper,0,-.025,.082,.251,.142,.358);
+    const tread=part(sandal?accent:boot?new T.Color(p.sole).multiplyScalar(.42):'#fff9ec',
+      0,-.119,.08,.258,.069,.372);
+    legs.push({hip,knee,foot,s,tread});
+    if(sandal)part(p.sole,0,-.014,.22,.254,.151,.105);
+    if(p.shoes==='Sneakers')for(const z of [.19,.254])box('#ffffff',0,.094,z,.094,.016,.024);
     const arm=joint(body,s*.505*breadth,-.49),elbow=joint(arm,0,-.359),hand=joint(elbow,0,-.354);
     arms.push({arm,elbow,hand,s});
     parent=arm;part(shirt,0,-.156,0,.199,.328,.211);
