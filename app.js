@@ -1,7 +1,7 @@
-import {studio} from './model.js?v=3';
+import {studio} from './model.js?v=31';
 import {analyze} from './photo.js';
 const $=id=>document.getElementById(id);
-import {actions} from './motion.js';
+import {actions} from './motion.js?v=31';
 const groups={
   Face:['skin','mood','cheeks','width','nose','smile'],
   Style:['style','hair','beard','brows','hat'],
@@ -162,7 +162,7 @@ for(const id of ['gif','video','stl','mf'])$(id).onclick=async()=>{
   try{
     const movie=id==='gif'||id==='video';
     const blob=movie?await scene.movie(id,progress):
-      await (await import('./print.js')).figurine(p,+$('mm').value,$('name').value,id==='mf',progress);
+      await (await import('./print.js?v=31')).figurine(p,+$('mm').value,$('name').value,id==='mf',progress);
     const ext=id==='video'?(blob.type.includes('mp4')?'mp4':'webm'):id==='mf'?'3mf':id;
     const url=URL.createObjectURL(blob);download('pocket-pal.'+ext,url);
     setTimeout(()=>URL.revokeObjectURL(url),60000);$('status').textContent='Export ready · '+ext.toUpperCase();

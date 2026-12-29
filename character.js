@@ -10,7 +10,7 @@ export function dispose(group){
 export function character(p){
   const base=new T.Group(),body=joint(base),head=joint(body,0,-.27),legs=[],arms=[],eyes=[];
   const covered=['Cap','Beanie'].includes(p.hat);
-  const style=covered&&['Bun','Double buns','Mohawk','Coils','Fade','Curls'].includes(p.style)?'Buzz':p.style;
+  const style=p.style,phones=p.hat==='Headphones';
   const {skin,hair,shirt,accent}=p, w=p.width/100, ink='#29212c',gold='#ecb044';
   const tee=p.top==='T-shirt',coat=p.top==='Jacket',hood=p.top==='Hoodie';
   const breadth=p.build/100,height=p.height/100;
@@ -176,55 +176,94 @@ export function character(p){
     const x=t*.178,y=smile*t*t;return [x,y,z(x,y+.238)-z(0,.238)+.018];
   }),.024);
   const open=part(ink,0,.017,.019,.158,.093,.042);open.visible=false;parent=face;
+  // A continuous scalp follows the ellipsoid, down to a lower hairline
+  // at the nape. Close the underside inside the head for the print sampler.
+  function scalp(short){
+    const verts=[],faces=[],sides=56,rows=20;
+    const thickness=covered?.037:short?.048:.098;
+    for(let i=0;i<=rows;i++){
+      for(let j=0;j<sides;j++){
+        const a=2*PI*j/sides,front=Math.cos(a);
+        const edge=(short?.95:1.04)+.51*(1-front)+.21*Math.exp(-((front-.15)**2)/.035);
+        const polar=i===rows?edge:edge*i/(rows-1);
+        const r=i===rows?.91:1+thickness;
+        verts.push(w*r*Math.sin(polar)*Math.sin(a),.7+1.07*r*Math.cos(polar),.94*r*Math.sin(polar)*front);
+        if(i){
+          const u=(i-1)*sides+j,v=(i-1)*sides+(j+1)%sides;
+          faces.push(u,u+sides,v,v,u+sides,v+sides);
+        }
+      }
+    }
+    const center=verts.length/3;verts.push(0,.7,0);
+    for(let j=0;j<sides;j++)faces.push(rows*sides+j,center,rows*sides+(j+1)%sides);
+    const geo=new T.BufferGeometry();
+    geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));
+    geo.setIndex(faces);geo.computeVertexNormals();
+    part(hair,0,0,0,1,1,1,geo);
+  }
   if(style!=='Bald'){
     const short=['Buzz','Fade','Mohawk'].includes(style);
-    if(short){
-      part(hair,0,1.284,-.055,1.006*w,.57,.843);
-      if(style==='Fade')part(hair,0,1.576,.244,.858*w,.398,.58);
-      if(style==='Mohawk')for(let i=-3;i<=3;i++)part(hair,0,1.88-.043*i*i,i*.235,.177,.345,.216);
-    }else{
-      part(hair,0,.99,-.24,w*1.065,1.01,.92);
+    scalp(short);
+    if(!covered&&style==='Fade')part(hair,0,1.541,.215,.858*w,.398,.58);
+    if(!covered&&style==='Mohawk')for(let i=-3;i<=3;i++)
+      part(hair,0,1.78-.05*i*i,i*.235,.177,.345,.216);
+    if(!short){
       const long=['Bob','Long','Waves'].includes(style);
-      if(long)part(hair,0,style==='Bob'?.52:.29,-.43,w*1.13,style==='Bob'?1.19:1.41,.76);
+      const full=style==='Long'||style==='Waves';
+      if(long)part(hair,0,full?.28:.49,-.43,w*1.082,full?1.12:.9,.695);
       for(const s of [-1,1]){
-        part(hair,s*.91*w,long?.62:1,.16,.176,long?.87:.42,.32);
-        if(style==='Pigtails'||style==='Double buns')
-          part(hair,s*w,style==='Pigtails'?.97:1.63,-.25,.406,style==='Pigtails'?.656:.407,.39);
-        if(style==='Braids'||style==='Waves')for(let i=0;i<9;i++)
-          part(hair,s*(w+.062*Math.cos(i*2)),1.18-i*.187,.26,.18,.218,.193);
-      }
-      if(style==='Bun')part(hair,0,1.936,-.32,.497,.455,.481);
-      if(style==='Ponytail')part(hair,0,.8,-1.082,.397,.896,.389).rotation.x=.31;
-      if(['Curls','Coils'].includes(style)){
-        for(let i=0;i<11;i++){
-          const a=PI*i/10;
-          part(hair,w*.915*Math.cos(a),1.2+.49*Math.sin(a),.434,.27,.29+i%2*.06,.34);
-          if(style==='Coils')part(hair,w*1.044*Math.cos(a),1.232+.66*Math.sin(a),-.065,.382,.409,.543);
+        const side=full?.23:long?.52:.968;
+        part(hair,s*.89*w,side,.155,.165*w,full?.98:long?.73:.332,.305);
+        if(style==='Pigtails'||(style==='Double buns'&&covered))
+          part(hair,s*.994*w,covered?.61:.76,-.38,.354*w,covered?.493:.54,.39);
+        if(style==='Double buns'&&!covered)part(hair,s*.846*w,1.59,-.267,.406*w,.407,.39);
+        if(style==='Braids'||style==='Waves')for(let i=0;i<9;i++){
+          const x=w*(.988+.048*Math.cos(i*2));
+          part(hair,s*x,(covered?.968:1.072)-i*.184,phones?.415:.303,.17*w,.218,.193);
         }
-      }else if(style==='Fringe'){
-        for(let i=-3;i<=3;i++)part(hair,i*.233*w,1.48-.019*i*i,.68-.04*i*i,.231,.355,.27);
-      }else{
-        const s=style==='Side part'?-1:1;
-        part(hair,-s*.307*w,1.534,.525,.737*w,.344,.45).rotation.z=s*.28;
-        part(hair,s*.58*w,1.46,.441,.48*w,.303,.415).rotation.z=-s*.49;
+      }
+      if(style==='Bun')part(hair,0,covered?.652:1.862,covered?-1.045:-.32,.44*w,.432,.451);
+      if(style==='Ponytail')part(hair,0,covered?.423:.604,-1.035,.407*w,covered?.721:.836,.389).rotation.x=.31;
+      if(!covered){
+        if(['Curls','Coils'].includes(style)){
+          for(let i=0;i<11;i++){
+            const a=PI*i/10;
+            part(hair,w*.878*Math.cos(a),1.197+.49*Math.sin(a),.434,.27*w,.257+i%2*.06,.34);
+            if(style==='Coils')part(hair,w*.981*Math.cos(a),1.232+.66*Math.sin(a),-.065,.342*w,.382,.543);
+          }
+        }else if(style==='Fringe'){
+          for(let i=-3;i<=3;i++)part(hair,i*.233*w,1.48-.019*i*i,.68-.04*i*i,.231*w,.355,.27);
+        }else{
+          const s=style==='Side part'?-1:1;
+          part(hair,-s*.307*w,1.475,.525,.737*w,.344,.45).rotation.z=s*.28;
+          part(hair,s*.58*w,1.413,.441,.48*w,.303,.415).rotation.z=-s*.49;
+        }
       }
     }
   }
-  if(p.hat==='Headphones'){
-    const arc=Array.from({length:19},(_,i)=>[w*1.147*Math.cos(i*PI/18),.69+1.348*Math.sin(i*PI/18),0]);
+  if(phones){
+    const big=['Coils','Double buns'].includes(style);
+    const radius=big?1.32:1.16,top=style==='Bun'?1.64:big?1.615:1.304;
+    const arc=Array.from({length:25},(_,i)=>[w*radius*Math.cos(i*PI/24),.69+top*Math.sin(i*PI/24),0]);
     line(ink,arc,.073);
     for(const s of [-1,1]){
-      part(ink,s*w*1.116,.625,0,.187,.345,.318);
-      part(accent,s*w*1.193,.625,0,.15,.285,.255);
+      part(ink,s*w*(radius-.04),.625,0,big?.335:.196,.345,.318);
+      part(accent,s*w*(radius+.061),.625,0,big?.244:.159,.285,.255);
     }
-  }else if(p.hat!=='None'){
+  }else if(covered){
     const cap=p.hat==='Cap';
-    part(accent,0,1.48,0,w*1.093,.736,1.105);
-    if(cap)part(accent,0,1.37,.885,.905,.087,.655);
-    else{
-      part(accent,0,1.39,0,w*1.142,.274,1.155);
-      part('#fff9ec',0,2.184,0,.237,.223,.227);
+    const faceParent=parent;
+    parent=joint(parent);parent.scale.set(w,1,.95);
+    shape(accent,[[0,1.216],[1.047,1.216],[1.072,1.267],[1.057,1.415],
+      [.99,1.627],[.848,1.806],[.643,1.946],[.367,2.053],[0,2.096]]);
+    if(cap){
+      part(accent,0,1.239,.91,.962,.072,.685);
+      part(accent,0,2.084,0,.111,.063,.111);
+    }else{
+      shape(accent,[[0,1.15],[1.052,1.15],[1.105,1.19],[1.105,1.354],[1.068,1.398],[0,1.398]]);
+      part('#fff9ec',0,2.178,0,.209,.198,.209);
     }
+    parent=faceParent;
   }
   const kiss=joint(body);parent=kiss;
   if(p.action==='Blow kiss')for(const s of [-1,1])
