@@ -1,7 +1,7 @@
-import {studio} from './model.js?v=32';
+import {studio} from './model.js?v=33';
 import {analyze} from './photo.js';
 const $=id=>document.getElementById(id);
-import {actions} from './motion.js?v=32';
+import {actions} from './motion.js?v=33';
 const groups={
   Face:['skin','mood','cheeks','width','nose','smile'],
   Style:['style','hair','beard','brows','hat'],
@@ -47,6 +47,12 @@ function render(){
   scene.build(...pals.filter(Boolean));
   $('heading').textContent=other?'Editing pal '+slot:'Make it yours';
   $('motion').value=p.action;
+  const full=p.bag==='Handbag'&&p.prop!=='None';
+  const needBoth=['Arms crossed','Hands on hips'].includes(p.action);
+  const needOne=['Wave','Think','Thumbs up','Blow kiss'].includes(p.action);
+  const hint=$('carryHint');
+  hint.hidden=!(needOne&&full||needBoth&&(p.bag==='Handbag'||p.prop!=='None'));
+  hint.textContent=needBoth?'For the full pose, free both hands in Extras.':'For the full gesture, set Hold or Handbag to None in Extras.';
   $('switcher').hidden=!other;
   $('switcher').textContent='Edit pal '+(3-slot);
   $('pair').textContent=other?'Keep this pal':'+ Add pal';
@@ -162,7 +168,7 @@ for(const id of ['gif','video','stl','mf'])$(id).onclick=async()=>{
   try{
     const movie=id==='gif'||id==='video';
     const blob=movie?await scene.movie(id,progress):
-      await (await import('./print.js?v=32')).figurine(p,+$('mm').value,$('name').value,id==='mf',progress);
+      await (await import('./print.js?v=33')).figurine(p,+$('mm').value,$('name').value,id==='mf',progress);
     const ext=id==='video'?(blob.type.includes('mp4')?'mp4':'webm'):id==='mf'?'3mf':id;
     const url=URL.createObjectURL(blob);download('pocket-pal.'+ext,url);
     setTimeout(()=>URL.revokeObjectURL(url),60000);$('status').textContent='Export ready · '+ext.toUpperCase();

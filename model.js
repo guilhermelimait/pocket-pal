@@ -1,5 +1,5 @@
-import {character,dispose} from './character.js?v=32';
-import {pose} from './motion.js?v=32';
+import {character,dispose} from './character.js?v=33';
+import {pose} from './motion.js?v=33';
 // All dimensions are in scene units. Positive Z faces the camera.
 const T = window.THREE;
 export function studio(canvas) {

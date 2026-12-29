@@ -31,11 +31,26 @@ export function character(p){
     return part(c,0,0,0,1,1,depth,new T.LatheGeometry(pts,36));
   }
   const dress=p.bottom==='Dress', skirt=dress||p.bottom==='Skirt';
+  const seated=['Sit','Sleep'].includes(p.action);
+  const wide=['Run','Sneak','Walk','Dance','Jump','Celebrate'].includes(p.action);
   const lower=dress?shirt:p.pants;
   shape(shirt,[[0,-1.08],[.55,-1.08],[.61,-1.03],[.62,-.91],[.59,-.64],[.55,-.49],[.46,-.36],[0,-.24]],.76);
   part(shirt,0,-.34,0,.48,.16,.43);
   shape(lower,[[0,-1.35],[.36,-1.34],[.51,-1.27],[.56,-1.14],[.55,-1.01],[0,-1.01]],.72);
-  if(skirt)shape(lower,[[0,-1.42],[.73,-1.42],[.72,-1.38],[.59,-.98],[.54,-.94],[0,-.94]],.81);
+  if(skirt){
+    // Leave room for bent knees under the front hem.
+    const hem=seated?1.36:1.425;
+    const cloth=shape(lower,[[0,-hem],[.73,-hem],[.72,-hem+.04],[.686,-1.15],[.59,-.98],[.54,-.94],[0,-.94]],.81);
+    if(seated||wide){
+      const pos=cloth.geometry.attributes.position;
+      for(let i=0;i<pos.count;i++){
+        const f=Math.min(1,Math.max(0,(-pos.getY(i)-.98)/.17));
+        if(pos.getZ(i)>0)pos.setZ(i,pos.getZ(i)*(1+f*(seated?.47:.39)));
+        pos.setX(i,pos.getX(i)*(1+f*.08));
+      }
+      pos.needsUpdate=true;cloth.geometry.computeVertexNormals();
+    }
+  }
   if(hood){
     part(shirt,0,-.38,-.31,.61,.32,.4);
     part(shirt,0,-.9,.41,.32,.13,.084);
@@ -60,16 +75,43 @@ export function character(p){
   if(p.pattern==='Heart'){
     for(const s of [-1,1])part(accent,s*.069,-.726,.454,.104,.176,.052).rotation.z=-s*.56;
   }
-  if(p.bag==='Backpack'){
-    part(accent,0,-.78,-.56,.54,.56,.295);box(accent,0,-.8,-.555,.428,.369,.23);
-    part(ink,0,-.93,-.781,.34,.19,.115);
-    for(const s of [-1,1])line(accent,[[s*.37,-.91,.37],[s*.415,-.465,.326],[s*.434,-.32,-.02],[s*.38,-.62,-.56]],.059);
+  // Rounded leather panels are solid meshes so they also work in print exports.
+  function panel(c,x,y,z,w,h,d,r=.045){
+    const q=new T.Shape();
+    q.moveTo(r,0);q.lineTo(w-r,0);q.quadraticCurveTo(w,0,w,r);
+    q.lineTo(w,h-r);q.quadraticCurveTo(w,h,w-r,h);q.lineTo(r,h);
+    q.quadraticCurveTo(0,h,0,h-r);q.lineTo(0,r);q.quadraticCurveTo(0,0,r,0);
+    const g=new T.ExtrudeGeometry(q,{depth:d,bevelEnabled:false,curveSegments:5});
+    g.center();return part(c,x,y,z,1,1,1,g);
   }
-  if(['Shoulder bag','Handbag'].includes(p.bag)){
-    const cross=p.bag==='Shoulder bag';
-    line(ink,cross?[[-.43,-.35,.20],[-.17,-.55,.47],[.23,-.83,.47],[.65,-1.04,.375]]:
-      [[.5,-1.19,.39],[.7,-.91,.39],[.91,-1.19,.39]],.037);
-    box(accent,.70,-1.31,.4,.247,.202,.101);part(gold,.70,-1.29,.50,.057,.048,.025);
+  const leather=new T.Color(accent).multiplyScalar(.58);
+  if(p.bag==='Backpack'){
+    const pack=joint(trunk,0,-.871,-.543);pack.name='Backpack';parent=pack;
+    panel(accent,0,0,0,.92,.897,.422,.198);
+    panel(leather,0,-.156,-.24,.68,.406,.147,.102);
+    panel(accent,0,-.185,-.264,.627,.299,.123,.082);
+    box(gold,.19,-.065,-.341,.024,.052,.014);
+    line(leather,[[-.139,.414,0],[0,.545,0],[.139,.414,0]],.04);
+    parent=trunk;
+    for(const s of [-1,1]){
+      line(leather,[[s*.39,-1.08,-.525],[s*.552,-.996,0],[s*.392,-.94,.385],
+        [s*.351,-.625,.394],[s*.381,-.398,.312],[s*.398,-.308,0],[s*.35,-.544,-.502]],.058);
+      box(gold,s*.366,-.76,.425,.062,.032,.018);
+    }
+  }
+  if(p.bag==='Shoulder bag'){
+    // Both ends terminate inside the side tabs, including on wider torsos.
+    const depth=skirt?(wide||seated?.798:.625):.562;
+    const satchel=joint(trunk,-.458,-1.114,depth);satchel.name='Shoulder bag';
+    parent=satchel;
+    panel(leather,0,0,0,.547,.405,.196,.075);
+    panel(accent,0,.072,.054,.559,.239,.149,.061);
+    box(gold,0,-.029,.142,.054,.043,.018);
+    parent=trunk;
+    line(ink,[[-.245,-.97,depth+.011],[.013,-.762,.558],[.31,-.502,.408],
+      [.423,-.32,.08],[.386,-.456,-.342],[.075,-.739,-.479],
+      [-.44,-.91,-.387],[-.654,-.943,.019],[-.684,-.96,depth-.012]],.039);
+    for(const x of [-.68,-.242])part(gold,x,-.949,depth+.014,.043,.048,.045);
   }
   if(p.neck==='Scarf'){
     part(accent,0,-.33,0,.598,.17,.549);box(accent,-.28,-.61,.457,.10,.245,.052).rotation.z=-.16;
@@ -121,21 +163,49 @@ export function character(p){
     parent=arm;part(shirt,0,-.156,0,.199,.328,.211);
     parent=elbow;part(tee?skin:shirt,0,-.119,0,tee?.133:.17,.239,tee?.148:.18);
     if(s<0&&p.watch==='On'){
-      part(ink,0,-.266,0,.18,.07,.19);box(gold,0,-.266,.173,.088,.071,.027);
+      part(ink,0,-.233,0,.176,.066,.181,new T.CylinderGeometry(1,.96,2,24));
+      part(gold,0,-.233,.164,.081,.081,.028);part('#313048',0,-.233,.184,.064,.064,.019);
     }
     parent=hand;
     const glove=p.gloves==='On'?accent:skin;
     part(glove,0,0,0,.155,.187,.158);
     const thumb=part(glove,-s*.104,.027,.097,.077,.101,.078);
     arms.at(-1).thumb=thumb;
-    if(s>0&&p.prop!=='None'){
-      if(p.prop==='Coffee'){
-        part('#fff2d6',0,.083,.237,.144,.19,.144,new T.CylinderGeometry(1,.8,2,24));
-        part(ink,0,.267,.237,.16,.038,.16);
-      }else if(p.prop==='Phone'){
-        box(ink,0,.095,.16,.117,.21,.03);box('#8fe0dc',0,.101,.193,.098,.17,.01);
-      }else{
-        box(accent,.037,.04,.189,.19,.222,.06);box('#ffedc5',.05,.04,.189,.184,.198,.049);
+    const item=s>0?p.prop:p.bag==='Handbag'?'Handbag':'None';
+    if(item!=='None'){
+      const grip=joint(hand);grip.name=item;parent=grip;
+      arms.at(-1).grip=grip;
+      if(item==='Handbag'){
+        // The middle of the handle is inside the palm.
+        line(leather,[[-.17,-.223,.022],[-.115,-.016,0],[0,.013,0],
+          [.115,-.016,0],[.17,-.223,.022]],.031);
+        panel(accent,0,-.367,.028,.498,.352,.2,.068);
+        panel(leather,0,-.291,.118,.492,.185,.057,.046);
+        for(const x of [-.167,.167])part(gold,x,-.221,.133,.023,.023,.022);
+        part(gold,0,-.377,.149,.039,.037,.018);
+      }else if(item==='Coffee'){
+        part('#fff2d6',0,.069,.205,.135,.18,.135,new T.CylinderGeometry(1,.79,2,24));
+        part('#b46742',0,.043,.205,.128,.071,.128,new T.CylinderGeometry(1,.92,2,24));
+        part(ink,0,.243,.205,.148,.026,.148,new T.CylinderGeometry(.954,1,2,28));
+        part(ink,0,.269,.205,.121,.014,.121,new T.CylinderGeometry(.96,1,2,28));
+        part('#fff3cb',0,.053,.331,.038,.049,.008);
+      }else if(item==='Phone'){
+        panel(ink,0,.069,.146,.237,.425,.059,.046);
+        panel('#8fe0dc',0,.069,.178,.204,.387,.01,.031);
+        panel(ink,0,.237,.184,.078,.018,.006,.008);
+        part('#ffffff',0,-.096,.184,.039,.006,.004);
+      }else if(item==='Book'){
+        panel('#fff2cc',.024,.045,.155,.33,.396,.096,.014);
+        for(const z of [.098,.215])panel(accent,.015,.045,z,.364,.435,.03,.021);
+        box(leather,-.143,.045,.16,.026,.218,.077);
+        for(const y of [.103,.15])box('#fff1be',.026,y,.233,.091,.008,.006);
+      }
+      if(item!=='Handbag'){
+        // Keep the thumb visible around the near edge of flat items.
+        const book=item==='Book';
+        if(book)grip.position.x=.055;
+        thumb.position.set(book?-.108:-.112,0,book?.217:.146);
+        if(book)part(glove,-.174,0,.135,.062,.088,.103);
       }
     }
   }

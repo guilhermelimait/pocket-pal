@@ -65,7 +65,10 @@ export function pose(r,t){
   }
   r.airborne=run?.09*cos(gait)**6:jump?.55*lift:0;
   body.position.y=-1.996-height*lowest+height*r.airborne;
-  for(const {arm,elbow,hand,thumb,s} of arms){
+  const occupied=p.prop!=='None',handsFull=occupied&&p.bag==='Handbag';
+  const gestureSide=occupied&&!handsFull?-1:1;
+  r.kiss.position.x*=gestureSide;
+  for(const {arm,elbow,hand,thumb,grip,s} of arms){
     let spread=.32,pitch=0,bend=-.086,twist=0;
     if(stride){pitch=(run?.98:.64)*s*cos(gait)+(run?.48:.12);bend=run?-1.34:sneak?-1.04:-.32}
     if(jump){spread=.45+1.67*lift;bend=-.35}
@@ -74,7 +77,7 @@ export function pose(r,t){
     if(laugh){pitch=-.54;bend=-1.24}
     if(a==='Arms crossed'){pitch=-1.13;spread=-.49;bend=-.24;twist=-1.16}
     if(a==='Hands on hips'){spread=.936;bend=-.38;twist=-1.98}
-    if(s>0){
+    if(s===gestureSide){
       if(a==='Wave'){spread=1.44;twist=.85+.41*sin(2*cycle);bend=-.34}
       if(a==='Thumbs up'){pitch=-1.22;bend=-1.39;spread=.72}
       if(a==='Think'||a==='Blow kiss'){
@@ -82,8 +85,31 @@ export function pose(r,t){
         pitch=-1.51;spread=-.42;bend=-1.03+reach*1.08;twist=-.51;
       }
     }
+    if(grip){
+      // A loaded hand uses a shorter swing. Bend the elbow to keep the
+      // item in front of the hip and clear of the legs while sitting.
+      const bag=grip.name==='Handbag',wave=a==='Wave'&&handsFull&&!bag;
+      const swing=stride?s*cos(gait)*(run?.24:.15):dance?.135*sin(cycle):0;
+      const raised=jump?.24*lift:wave?.23+.1*sin(2*cycle):0;
+      spread=bag?.776:.571;
+      pitch=(sit?-.55:bag?-.15:-.37)+swing-raised;
+      bend=bag?(sit?-.48:-.255):(sit?-.89:-.813)-raised;
+      twist=0;
+    }else if(s<0&&p.bag==='Shoulder bag'&&!(s===gestureSide&&['Wave','Thumbs up','Think','Blow kiss'].includes(a))){
+      // Leave space between the swinging wrist and the satchel.
+      spread=Math.max(spread,.665);
+    }
     arm.rotation.set(pitch,0,spread*s,'ZXY');
-    elbow.rotation.set(bend,0,s*twist);hand.rotation.x=p.prop!=='None'&&s>0?-(pitch+bend):0;
-    thumb.position.y=s>0&&a==='Thumbs up'?-.179:.027;
+    elbow.rotation.set(bend,0,s*twist);
+    hand.quaternion.identity();
+    if(grip){
+      // Invert the full shoulder/elbow rotation, including sideways roll.
+      // Keep yaw from the body so props turn with their owner.
+      hand.quaternion.multiplyQuaternions(arm.quaternion,elbow.quaternion).invert();
+      const sway=stride?.115*sin(gait):dance?.142*sin(cycle):0;
+      grip.rotation.set(grip.name==='Handbag'?sway:0,grip.name==='Phone'?-.23:0,
+        grip.name==='Handbag'?-.087:0);
+    }
+    thumb.position.y=grip?0:s===gestureSide&&a==='Thumbs up'?-.179:.027;
   }
 }
