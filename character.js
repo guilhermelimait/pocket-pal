@@ -274,7 +274,8 @@ export function character(p){
     parent=hand;
     const glove=p.gloves==='On'?(p.gloveColor||accent):skin;
     part(glove,0,0,0,.155,.187,.158);
-    const thumb=part(glove,-s*.104,.027,.097,.077,.101,.078);
+    const thumb=part(glove,s*.132,.018,.079,.077,.105,.079);
+    thumb.rotation.z=s*.32;
     arms.at(-1).thumb=thumb;
     const item=s>0?p.prop:p.bag==='Handbag'?'Handbag':'None';
     if(item!=='None'){
@@ -308,9 +309,9 @@ export function character(p){
       if(item!=='Handbag'){
         // Keep the thumb visible around the near edge of flat items.
         const book=item==='Book';
-        if(book)grip.position.x=.055;
-        thumb.position.set(book?-.108:-.112,0,book?.217:.146);
-        if(book)part(glove,-.174,0,.135,.062,.088,.103);
+        if(book)grip.position.x=-.055;
+        thumb.position.set(book?.133:.14,.01,book?.217:item==='Coffee'?.18:.17);
+        if(book)part(glove,.198,0,.135,.062,.088,.103);
       }
     }
   }

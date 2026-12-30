@@ -33,6 +33,13 @@ async function check(){
     for(let frame=0;frame<60;frame++){
       pose(r,frame/15);r.base.updateMatrixWorld(true);frames++;
       r.base.traverse(o=>{if(!o.matrixWorld.elements.every(Number.isFinite))throw Error('Invalid transform '+action)});
+      for(const {s,thumb,hand,grip} of r.arms){
+        assert(thumb.position.x*s>0,'Reversed thumb '+action);
+        if(!grip&&action==='Thumbs up'&&s===(prop==='None'?1:-1)){
+          up.setFromMatrixPosition(thumb.matrixWorld).sub(handPos.setFromMatrixPosition(hand.matrixWorld));
+          assert(up.y>.14,'Thumb must point up');
+        }
+      }
       for(const {hand,grip} of grips){
         handPos.setFromMatrixPosition(hand.matrixWorld);
         anchor.setFromMatrixPosition(grip.matrixWorld);

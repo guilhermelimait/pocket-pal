@@ -102,14 +102,22 @@ export function pose(r,t){
     arm.rotation.set(pitch,0,spread*s,'ZXY');
     elbow.rotation.set(bend,0,s*twist);
     hand.quaternion.identity();
-    if(grip){
+    const thumbsUp=!grip&&s===gestureSide&&a==='Thumbs up';
+    if(grip||thumbsUp){
       // Invert the full shoulder/elbow rotation, including sideways roll.
       // Keep yaw from the body so props turn with their owner.
       hand.quaternion.multiplyQuaternions(arm.quaternion,elbow.quaternion).invert();
+    }
+    if(grip){
       const sway=stride?.115*sin(gait):dance?.142*sin(cycle):0;
       grip.rotation.set(grip.name==='Handbag'?sway:0,grip.name==='Phone'?-.23:0,
         grip.name==='Handbag'?-.087:0);
     }
-    thumb.position.y=grip?0:s===gestureSide&&a==='Thumbs up'?-.179:.027;
+    else {
+      // Raised fists point up in body space. Resting thumbs follow the wrist.
+      thumb.position.set(s*(thumbsUp?.064:.132),thumbsUp?.181:.018,thumbsUp?.053:.079);
+      thumb.rotation.z=thumbsUp?0:s*.32;
+      thumb.scale.y=thumbsUp?.139:.105;
+    }
   }
 }
