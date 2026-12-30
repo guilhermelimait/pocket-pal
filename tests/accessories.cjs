@@ -35,6 +35,7 @@ async function check(){
       r.base.traverse(o=>{if(!o.matrixWorld.elements.every(Number.isFinite))throw Error('Invalid transform '+action)});
       for(const {s,thumb,hand,grip} of r.arms){
         assert(thumb.position.x*s>0,'Reversed thumb '+action);
+        if(!grip&&action==='Stand')assert(thumb.position.z>Math.abs(thumb.position.x)*2,'Resting thumb should face forward');
         if(!grip&&action==='Thumbs up'&&s===(prop==='None'?1:-1)){
           up.setFromMatrixPosition(thumb.matrixWorld).sub(handPos.setFromMatrixPosition(hand.matrixWorld));
           assert(up.y>.14,'Thumb must point up');

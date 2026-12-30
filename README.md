@@ -24,7 +24,8 @@ Open **Export → Print a figurine**, select 50, 75 or 100 mm total height, and 
 
 - **STL** combines the character into a single printable volume in millimeters.
 - **3MF** groups the design into up to four color regions based on skin, hair, top and pants. Other colors use the nearest palette entry. In Bambu Studio check each part and assign the matching AMS filament manually. This is a geometry file without printer profiles or toolpaths.
-- The exporter samples the model on a grid. Curves may show small steps. Detached details are removed. Check glasses, fingers, accessories and lettering in the sliced preview. Start with 100 mm for small features. Try shorter names if letters merge. Check overhangs and supports before printing.
+- **High** is the default. **Fine** uses a denser grid for close-ups and larger figurines. It needs more memory and produces larger files. Use **Quick** on smaller devices. All settings smooth the surface, restore the face curvature and keep the bottom of the base flat. Multi-color parts share their boundary triangles.
+- Export again from your design to use these improvements. Previously downloaded files stay unchanged. Detached details are removed. Check glasses, fingers, accessories and lettering in the sliced preview. Start with 100 mm for small features. Try shorter names if letters merge. Check overhangs and supports before printing.
 
 ## Seven looks
 
@@ -78,7 +79,7 @@ The character shapes, wardrobe, gallery presets and motion routines were built f
 - index.html and style.css define the responsive editor.
 - app.js manages controls, validation and exports.
 - character.js builds the rig and geometry. motion.js poses it. model.js handles rendering and capture.
-- print.js samples the geometry and builds STL and 3MF files.
+- print.js builds and smooths STL and 3MF meshes. print-worker.js runs the export off the main thread in supported browsers.
 
 Smoke test after changes: load the default model, adjust the smile after choosing Happy, change brow shape, try different watch and glove colors, select curls, glasses and a different pants color, save a design, shuffle and reopen it. Verify the PNG has a transparent background. Test drag and zoom in a narrow viewport.
 

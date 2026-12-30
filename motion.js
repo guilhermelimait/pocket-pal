@@ -115,8 +115,8 @@ export function pose(r,t){
     }
     else {
       // Raised fists point up in body space. Resting thumbs follow the wrist.
-      thumb.position.set(s*(thumbsUp?.064:.132),thumbsUp?.181:.018,thumbsUp?.053:.079);
-      thumb.rotation.z=thumbsUp?0:s*.32;
+      thumb.position.set(s*(thumbsUp?.064:.044),thumbsUp?.181:.018,thumbsUp?.053:.145);
+      thumb.rotation.set(thumbsUp?0:.22,0,thumbsUp?0:s*.13);
       thumb.scale.y=thumbsUp?.139:.105;
     }
   }

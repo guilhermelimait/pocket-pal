@@ -41,10 +41,11 @@
 <div class="grid exports"><button id="save" class="dark" data-icon="image">Save PNG</button><button id="gif">Save GIF</button><button id="video">Save video</button></div>
 <details><summary>Print a figurine</summary>
 
-<p>Exports the selected pal standing on a base. Check small features and supports in your slicer.</p>
+<p>Standing figurine with a base. Choose Fine for small facial details. Larger meshes use more memory.</p>
 <div class="grid"><label>Overall height<select id="mm"><option>50</option><option selected>75</option><option>100</option></select></label>
 <label>Base name<input id="name" maxlength="12" placeholder="Optional"></label>
+<label style="grid-column:1/-1">Surface detail<select id="quality"><option value="176">Quick · smaller file</option><option value="232" selected>High · recommended</option><option value="304">Fine · larger file</option></select></label>
 <button id="stl">Save STL</button><button id="mf">4-color 3MF</button></div></details></dialog>
 <dialog id="busy"><strong id="job"></strong><p>Keep this tab visible until the download starts.</p></dialog>
-<script src="vendor/three.min.js"></script><script type="module" src="app.js?v=44"></script>
+<script src="vendor/three.min.js"></script><script type="module" src="app.js?v=45"></script>
 </body></html>

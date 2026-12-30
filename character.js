@@ -277,11 +277,14 @@ export function character(p){
     parent=hand;
     const glove=p.gloves==='On'?(p.gloveColor||accent):skin;
     part(glove,0,0,0,.155,.187,.158);
-    const thumb=part(glove,s*.132,.018,.079,.077,.105,.079);
-    thumb.rotation.z=s*.32;
+    const thumb=part(glove,s*.044,.018,.145,.076,.105,.078);
+    thumb.rotation.z=s*.13;
+    thumb.rotation.x=.22;
     arms.at(-1).thumb=thumb;
     const item=s>0?p.prop:p.bag==='Handbag'?'Handbag':'None';
     if(item!=='None'){
+      thumb.rotation.set(0,0,s*.32);
+      thumb.position.set(s*.132,.018,.079);
       const grip=joint(hand);grip.name=item;parent=grip;
       arms.at(-1).grip=grip;
       if(item==='Handbag'){
@@ -320,7 +323,7 @@ export function character(p){
   }
   parent=joint(head,0,.27);
   const z=(x,y)=>.94*Math.sqrt(Math.max(.01,1-(x/w)**2-((y-.7)/1.07)**2));
-  part(skin,0,.7,0,w,1.07,.94);
+  part(skin,0,.7,0,w,1.07,.94).name='Face surface';
   for(const s of [-1,1]){
     part(skin,s*w,.58,0,.165,.235,.14);
     part('#df886e',s*w,.58,.11,.08,.135,.04);

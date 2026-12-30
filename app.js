@@ -1,6 +1,6 @@
-import {studio} from './model.js?v=44';
+import {studio} from './model.js?v=45';
 const $=id=>document.getElementById(id);
-import {actions} from './motion.js?v=43';
+import {actions} from './motion.js?v=45';
 import {icon} from './icons.js?v=42';
 const groups={
  Start:['sex','nickname','skin'],
@@ -198,7 +198,7 @@ function panel(){
             preview.style.backgroundPosition=i%10*100/9+'% '+Math.floor(i/10)*100/3+'%';
           }else if(detail){
             const offset=extraTiles.slice(0,extraTiles.indexOf(key)).reduce((count,k)=>count+settings[k].length-1,0);
-            preview.style.backgroundImage="url('details.webp?v=43')";
+            preview.style.backgroundImage="url('details.webp?v=45')";
             preview.style.backgroundPosition=(offset+options.indexOf(value))*100/13+'% 0';
             preview.style.backgroundSize='1400% 100%';
           }else{
@@ -298,7 +298,7 @@ for(const id of ['gif','video','stl','mf'])$(id).onclick=async()=>{
   try{
     const movie=id==='gif'||id==='video';
     const blob=movie?await scene.movie(id,progress):
-      await (await import('./print.js?v=44')).figurine(p,+$('mm').value,$('name').value,id==='mf',progress);
+      await (await import('./print.js?v=45')).figurine(p,+$('mm').value,$('name').value,id==='mf',progress,+$('quality').value);
     const ext=id==='video'?(blob.type.includes('mp4')?'mp4':'webm'):id==='mf'?'3mf':id;
     const url=URL.createObjectURL(blob);download('pocket-pal.'+ext,url);
     setTimeout(()=>URL.revokeObjectURL(url),60000);$('status').textContent='Export ready · '+ext.toUpperCase();
