@@ -12,7 +12,8 @@ export function character(p){
   const covered=['Cap','Beanie'].includes(p.hat);
   const style=p.style,phones=p.hat==='Headphones';
   const {skin,hair,shirt,accent}=p, w=p.width/100, ink='#29212c',gold='#ecb044';
-  const tee=p.top==='T-shirt',coat=p.top==='Jacket',hood=p.top==='Hoodie';
+  const top=p.bottom==='Dress'?'Sweater':p.top;
+  const tee=top==='T-shirt',coat=top==='Jacket',hood=top==='Hoodie';
   const breadth=p.build/100,height=p.height/100;
   const trunk=joint(body);trunk.scale.x=breadth;
   let parent=trunk;
@@ -36,20 +37,44 @@ export function character(p){
   const lower=dress?shirt:p.pants;
   shape(shirt,[[0,-1.08],[.55,-1.08],[.61,-1.03],[.62,-.91],[.59,-.64],[.55,-.49],[.46,-.36],[0,-.24]],.76);
   part(shirt,0,-.34,0,.48,.16,.43);
-  shape(lower,[[0,-1.35],[.36,-1.34],[.51,-1.27],[.56,-1.14],[.55,-1.01],[0,-1.01]],.72);
+  if(!skirt)shape(lower,[[0,-1.35],[.36,-1.34],[.51,-1.27],[.56,-1.14],[.55,-1.01],[0,-1.01]],.72);
   if(skirt){
-    // Leave room for bent knees under the front hem.
-    const hem=seated?1.36:1.425;
-    const cloth=shape(lower,[[0,-hem],[.73,-hem],[.72,-hem+.04],[.686,-1.15],[.59,-.98],[.54,-.94],[0,-.94]],.81);
-    if(seated||wide){
-      const pos=cloth.geometry.attributes.position;
-      for(let i=0;i<pos.count;i++){
-        const f=Math.min(1,Math.max(0,(-pos.getY(i)-.98)/.17));
-        if(pos.getZ(i)>0)pos.setZ(i,pos.getZ(i)*(1+f*(seated?.47:.39)));
-        pos.setX(i,pos.getX(i)*(1+f*.08));
+    // Closed tailored shell. Each row describes height, side radius,
+    // front depth and fold amplitude. Ease the hem forward over bent knees.
+    const n=96,folds=p.cut==='Smooth'?0:p.cut==='Flared'?8:12;
+    const flare=p.cut==='Flared'?.065:0;
+    const ease=seated?.205:wide?.126:0;
+    const hem=seated?1.365:1.442;
+    const rings=[
+      [.986,.551,.406,0],[1.046,.611,.463,.006],
+      [1.124,.633,.485,.014],[1.235,.665+flare*.32,.506,.023],
+      [hem-.055,.704+flare*.84,.542,.036],[hem-.017,.715+flare,.55,.039],
+      [hem,.711+flare,.547,.038],[hem+.005,.684+flare,.52,.034],
+      [hem-.055,.643+flare,.49,.024],[1.163,.517,.365,.006]
+    ];
+    const positions=[],indices=[];
+    rings.forEach(([h,rx,rz,amp],row)=>{
+      for(let j=0;j<n;j++){
+        const a=2*PI*j/n,front=Math.cos(a),side=Math.sin(a);
+        const fold=folds?amp*(Math.cos(folds*a)-.19*Math.cos(2*folds*a)):0;
+        const f=Math.min(1,Math.max(0,(h-.986)/.20));
+        const drape=(rx+fold)*side;
+        const depth=(rz+fold)*front+ease*f*Math.max(0,front)**.65;
+        const y=-h+.012*fold/.04+f*(seated?.056:0)*Math.max(0,front);
+        positions.push(drape,y,depth);
+        const k=row*n+j,next=row*n+(j+1)%n;
+        if(row)indices.push(k-n,k,next,next,next-n,k-n);
       }
-      pos.needsUpdate=true;cloth.geometry.computeVertexNormals();
-    }
+    });
+    const end=(rings.length-1)*n;
+    for(let i=1;i<n-1;i++)indices.push(0,i,i+1,end,end+i+1,end+i);
+    const geo=new T.BufferGeometry();
+    geo.setIndex(indices);geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+    geo.computeVertexNormals();
+    part(lower,0,0,0,1,1,1,geo).name='Skirt';
+    const belt=new T.Color(lower).multiplyScalar(.69);
+    shape(belt,[[0,-1.079],[.618,-1.079],[.626,-1.062],[.629,-1.016],[.612,-1.003],[0,-1.003]],.763);
+    if(dress)box(gold,0,-1.041,.481,.062,.032,.012);
   }
   if(hood){
     part(shirt,0,-.38,-.31,.61,.32,.4);
@@ -101,7 +126,7 @@ export function character(p){
   }
   if(p.bag==='Shoulder bag'){
     // Both ends terminate inside the side tabs, including on wider torsos.
-    const depth=skirt?(wide||seated?.798:.625):.562;
+    const depth=skirt?(seated?.723:wide?.655:.568):.562;
     const satchel=joint(trunk,-.458,-1.114,depth);satchel.name='Shoulder bag';
     parent=satchel;
     panel(leather,0,0,0,.547,.405,.196,.075);
@@ -125,7 +150,8 @@ export function character(p){
     const leg=bare?skin:lower;
     parent=hip;
     // Round the thigh into the knee instead of rotating a square trouser hem.
-    if(bare)shape(lower,[[0,-.203],[.196,-.203],[.217,-.184],[.239,-.063],[.225,.05],[0,.105]],1.08);
+    if(skirt)part(lower,0,-.116,0,.165,.209,.154);
+    else if(bare)shape(lower,[[0,-.203],[.196,-.203],[.217,-.184],[.239,-.063],[.225,.05],[0,.105]],1.08);
     else shape(lower,[[0,-.351],[.129,-.33],[.185,-.275],[.23,-.145],[.244,-.04],
       [.223,.045],[.149,.104],[0,.12]],1.08);
     parent=knee;

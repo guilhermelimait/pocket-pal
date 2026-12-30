@@ -4,17 +4,23 @@ Create an original 3D cartoon character from a portrait or start with the built-
 
 **[Open Pocket Pal](https://guilhermelimait.github.io/pocket-pal/)**
 
+## Create a character
+
+Start with Male, Female or Custom and add an optional name. These starting presets change the hairstyle, outfit and proportions. All options stay available. Use **Next** and **Back** for guided editing, or jump between the eight categories using the icons. The preview shows your actual choices. The menu illustrations are samples rendered with Pocket Pal.
+
+For skirts and dresses, select **Outfit**, choose Skirt or Dress and pick Pleated, Smooth or Flared. The hem has extra room in seated and active poses. Dress uses the top color and its own sleeve style.
+
 ## Make a scene
 
-1. Start with a portrait or **Shuffle**. Pick a haircut, facial hair and headwear in **Style**. The **Face**, **Eyes** and **Body** tabs control the other features.
+1. Start with a portrait or **Shuffle**. Pick a haircut and facial hair in **Hair**, and headwear in **Extras**. The **Face**, **Eyes** and **Body** tabs control the other features.
 2. Dress your pal in **Outfit**. Choose a top, bottom, shoes and a pattern or emblem. Dress uses the top color. Use **Extras** for bags, props, scarves, jewelry, gloves and the shared accent color.
 3. Choose a pose or animation under **Motion**. Walk, Run and Sneak move in place. Pause to freeze a frame. Stand holds a neutral pose. Reduced-motion preferences start the preview paused.
 4. Choose **Add pal** to make a pair. Switch between the two characters to edit them separately. **Keep this pal** removes the other character from the scene. Save the pair first if you want to keep both.
-5. In **Photo studio & animation**, adjust the camera tilt, light, shadows and background. Drag to turn the scene and zoom to frame it. PNG uses a transparent background by default. Movies use a solid backdrop. GIF and video render four seconds of motion even when the preview is paused.
+5. In **Studio**, adjust the camera tilt, light, shadows and background. Drag to turn the scene and zoom to frame it. PNG uses a transparent background by default. Movies use a solid backdrop. GIF and video render four seconds of motion even when the preview is paused.
 
 ## Printing a figurine
 
-Open **Print a figurine**, select 50, 75 or 100 mm total height, and optionally enter a short base inscription. The selected character exports standing upright, with a circular base. The other pal and the camera settings are ignored.
+Open **Export → Print a figurine**, select 50, 75 or 100 mm total height, and optionally enter a short base inscription. The selected character exports standing upright, with a circular base. The other pal and the camera settings are ignored.
 
 - **STL** combines the character into a single printable volume in millimeters.
 - **3MF** groups the design into up to four color regions based on skin, hair, top and pants. Other colors use the nearest palette entry. In Bambu Studio check each part and assign the matching AMS filament manually. This is a geometry file without printer profiles or toolpaths.
@@ -56,11 +62,11 @@ For an existing repository that already serves Pages from its root, place this e
 - Drop one front-facing JPG, WebP or PNG up to 15 MB. The first portrait loads the bundled face model and WebAssembly runtime, about 14 MB.
 - Face adjusts proportions and skin color. Style controls haircut, glasses and hair and eye colors. Outfit changes clothes and shoes. The rainbow circle selects a custom color.
 - Drag or use left/right arrows on the focused canvas to turn. Scroll or use the zoom buttons to frame a shot. Spin rotates automatically.
-- Save PNG exports the current angle and zoom on a 1600 × 1600 canvas. Save design stores one or two editable characters and their motions in JSON. The editor also opens version 1 designs. Open design restores those parameters. Camera position is separate. Save before closing the tab.
+- Save PNG exports the current angle and zoom on a 1600 × 1600 canvas. Save design stores one or two editable characters and their motions in JSON. The editor also opens version 1 and 3 designs. Open design restores those parameters. Camera position is separate. Save before closing the tab.
 
 ## Privacy and limitations
 
-Photo pixels and landmarks are processed in browser memory. The app does not upload the image, store it in the design or use analytics. The hosting service receives ordinary resource requests. Designs include inferred colors and proportions.
+Photo pixels and landmarks are processed in browser memory. Names and selected presets are included in exported design files. The app does not upload the image, store it in the design or use analytics. The hosting service receives ordinary resource requests. Designs include inferred colors and proportions.
 
 This is a stylized approximation. Face width, eye size, spacing and smile use landmark distances. Skin, hair and iris colors use small sample regions. Lighting, hairlines, glasses and pose can skew estimates. Haircut, clothing and glasses are manual. The app does not reconstruct a 3D scan.
 
