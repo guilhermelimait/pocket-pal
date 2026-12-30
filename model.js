@@ -1,5 +1,5 @@
-import {character,dispose} from './character.js?v=4';
-import {pose} from './motion.js?v=4';
+import {character,dispose} from './character.js?v=41';
+import {pose} from './motion.js?v=41';
 // All dimensions are in scene units. Positive Z faces the camera.
 const T = window.THREE;
 export function studio(canvas) {
@@ -62,7 +62,7 @@ export function studio(canvas) {
     if(!paused&&rigs.some(r=>r.p.action!=='Stand')){clock+=dt;dirty=true}
     if(dirty)draw();
   });
-  const api={build,scale,rotate(value){spin=value},reset(){zoom=1;root.rotation.y=0;clock=0;resize()},
+  const api={build,scale,smile(index,value){rigs[index].setSmile(value);dirty=true;draw()},rotate(value){spin=value},reset(){zoom=1;root.rotation.y=0;clock=0;resize()},
     pause(v){paused=v;dirty=true},get paused(){return paused},
     setView(color,tilt,brightness,shadow){
       background=color?new T.Color(color):null;angle=tilt*Math.PI/180;

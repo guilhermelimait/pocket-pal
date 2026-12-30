@@ -1,7 +1,7 @@
 // Sample the posed meshes on a common grid. A single solid mask removes
 // intersections for STL. For 3MF the labels select four filament regions.
-import {character,dispose} from './character.js?v=4';
-import {pose} from './motion.js?v=4';
+import {character,dispose} from './character.js?v=41';
+import {pose} from './motion.js?v=41';
 const T=window.THREE;
 const yieldUI=()=>new Promise(resolve=>setTimeout(resolve,1));
 function sample(mesh,grid,n,origin,scale,label){

@@ -1,19 +1,19 @@
 # Pocket Pal
 
-Create an original 3D cartoon character from a portrait or start with the built-in editor. Everything runs in a modern WebGL browser. No account, API key, npm install or backend required.
+Create an original 3D cartoon character with the built-in editor. Everything runs in a modern WebGL browser. No account, API key, npm install or backend required.
 
 **[Open Pocket Pal](https://guilhermelimait.github.io/pocket-pal/)**
 
 ## Create a character
 
-Start with Male, Female or Custom and add an optional name. These starting presets change the hairstyle, outfit and proportions. All options stay available. Use **Next** and **Back** for guided editing, or jump between the eight categories using the icons. The preview shows your actual choices. The menu illustrations are samples rendered with Pocket Pal.
+Start with Male, Female or Custom and add an optional name. These starting presets change the hairstyle, outfit and proportions. All options stay available. Use **Next** and **Back** for guided editing, or jump between the nine categories using the icons. The preview shows your actual choices. The menu illustrations are samples rendered with Pocket Pal.
 
 For skirts and dresses, select **Outfit**, choose Skirt or Dress and pick Pleated, Smooth or Flared. The hem has extra room in seated and active poses. Dress uses the top color and its own sleeve style.
 
 ## Make a scene
 
-1. Start with a portrait or **Shuffle**. Pick a haircut and facial hair in **Hair**, and headwear in **Extras**. The **Face**, **Eyes** and **Body** tabs control the other features.
-2. Dress your pal in **Outfit**. Choose a top, bottom, shoes and a pattern or emblem. Dress uses the top color. Use **Extras** for bags, props, scarves, jewelry, gloves and the shared accent color.
+1. Choose a preset or **Shuffle**. In **Face**, choose an expression and fine-tune the smile. Moving the slider switches to Custom. In **Brows**, choose a shape, color, height and thickness. In **Eyes**, select glasses to reveal frame colors. Crystal and Shades also have a separate lens color.
+2. Dress your pal in **Outfit**. Choose a top, bottom, shoes and a pattern or emblem. Dress uses the top color. Use **Extras** for bags, props, scarves, jewelry, gloves and headwear. Select an item to see its colors. Each style remembers its own colors when you switch, including the strap and case of the watch.
 3. Choose a pose or animation under **Motion**. Walk, Run and Sneak move in place. Pause to freeze a frame. Stand holds a neutral pose. Reduced-motion preferences start the preview paused.
 4. Choose **Add pal** to make a pair. Switch between the two characters to edit them separately. **Keep this pal** removes the other character from the scene. Save the pair first if you want to keep both.
 5. In **Studio**, adjust the camera tilt, light, shadows and background. Drag to turn the scene and zoom to frame it. PNG uses a transparent background by default. Movies use a solid backdrop. GIF and video render four seconds of motion even when the preview is paused.
@@ -59,16 +59,13 @@ For an existing repository that already serves Pages from its root, place this e
 
 ## Editor
 
-- Drop one front-facing JPG, WebP or PNG up to 15 MB. The first portrait loads the bundled face model and WebAssembly runtime, about 14 MB.
-- Face adjusts proportions and skin color. Style controls haircut, glasses and hair and eye colors. Outfit changes clothes and shoes. The rainbow circle selects a custom color.
+- Choose a swatch or open the rainbow color picker for a custom shade.
 - Drag or use left/right arrows on the focused canvas to turn. Scroll or use the zoom buttons to frame a shot. Spin rotates automatically.
-- Save PNG exports the current angle and zoom on a 1600 × 1600 canvas. Save design stores one or two editable characters and their motions in JSON. The editor also opens version 1 and 3 designs. Open design restores those parameters. Camera position is separate. Save before closing the tab.
+- Save PNG exports the current angle and zoom on a 1600 × 1600 canvas. Save design stores one or two editable characters and their motions in JSON. The editor also opens version 1, 3 and 4 designs. Open design restores those parameters. Camera position is separate. Save before closing the tab.
 
 ## Privacy and limitations
 
-Photo pixels and landmarks are processed in browser memory. Names and selected presets are included in exported design files. The app does not upload the image, store it in the design or use analytics. The hosting service receives ordinary resource requests. Designs include inferred colors and proportions.
-
-This is a stylized approximation. Face width, eye size, spacing and smile use landmark distances. Skin, hair and iris colors use small sample regions. Lighting, hairlines, glasses and pose can skew estimates. Haircut, clothing and glasses are manual. The app does not reconstruct a 3D scan.
+The editor runs locally in the browser. Names and selected options are included in exported design files. The hosting service receives ordinary resource requests.
 
 Large hair, hats, accessories and moving limbs can intersect in some combinations. The editor uses articulated rigid shapes. It does not simulate fabric or collisions. Movie encoding and 3MF compression depend on browser support and can take time on mobile devices.
 
@@ -82,9 +79,8 @@ The character shapes, wardrobe, gallery presets and motion routines were built f
 - app.js manages controls, validation and exports.
 - character.js builds the rig and geometry. motion.js poses it. model.js handles rendering and capture.
 - print.js samples the geometry and builds STL and 3MF files.
-- photo.js loads MediaPipe on demand and translates measurements to editor settings.
 
-Smoke test after changes: load the default model, try a portrait, check a non-face image gives feedback, select curls, glasses and a different pants color, save a design, shuffle and reopen it. Verify the PNG has a transparent background. Test drag and zoom in a narrow viewport.
+Smoke test after changes: load the default model, adjust the smile after choosing Happy, change brow shape, try different watch and glove colors, select curls, glasses and a different pants color, save a design, shuffle and reopen it. Verify the PNG has a transparent background. Test drag and zoom in a narrow viewport.
 
 ## Third-party components
 
@@ -93,6 +89,9 @@ Bundled under vendor so the app does not depend on third-party CDNs at runtime.
 - [gifenc 1.0.3](https://www.npmjs.com/package/gifenc/v/1.0.3), MIT license in gifenc-LICENSE.txt.
 
 - [Three.js 0.160.0](https://www.npmjs.com/package/three/v/0.160.0) classic build, MIT license in THREE-LICENSE.txt.
+
+Legacy dependencies retained in the repository are unused by the editor.
+
 - [MediaPipe Tasks Vision 0.10.22-rc.20250304](https://www.npmjs.com/package/@mediapipe/tasks-vision/v/0.10.22-rc.20250304), including the SIMD and fallback runtimes, Apache 2.0 in Apache.txt.
 - [Google MediaPipe Face Landmarker float16 v1](https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task) saved as face.task. See the [model documentation](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) for intended use and limitations.
 

@@ -1,4 +1,5 @@
 const paths={
+ Brows:'M2 9Q6 5 10 8M14 8Q18 5 22 9M3 15Q6 11 10 15M14 15Q18 11 21 15M7 15v1M17 15v1',
  Start:'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z',
  Face:'M12 2a10 10 0 1 0 .01 0M8 9v1m8-1v1m-8 4q4 5 8 0',
  Hair:'M3 15C0 0 22-3 21 15l-4-4-2-4c-2 4-6 5-10 5l-2 3ZM5 13q0 8 7 8t7-8',

@@ -12,6 +12,8 @@ export function character(p){
   const covered=['Cap','Beanie'].includes(p.hat);
   const style=p.style,phones=p.hat==='Headphones';
   const {skin,hair,shirt,accent}=p, w=p.width/100, ink='#29212c',gold='#ecb044';
+  const bagColor=p[p.bag==='Shoulder bag'?'satchelColor':p.bag==='Handbag'?'handbagColor':'packColor']||accent;
+  const hatColor=p[p.hat==='Headphones'?'phonesColor':p.hat==='Beanie'?'beanieColor':'capColor']||accent;
   const top=p.bottom==='Dress'?'Sweater':p.top;
   const tee=top==='T-shirt',coat=top==='Jacket',hood=top==='Hoodie';
   const breadth=p.build/100,height=p.height/100;
@@ -109,12 +111,12 @@ export function character(p){
     const g=new T.ExtrudeGeometry(q,{depth:d,bevelEnabled:false,curveSegments:5});
     g.center();return part(c,x,y,z,1,1,1,g);
   }
-  const leather=new T.Color(accent).multiplyScalar(.58);
+  const leather=new T.Color(bagColor).multiplyScalar(.58);
   if(p.bag==='Backpack'){
     const pack=joint(trunk,0,-.871,-.543);pack.name='Backpack';parent=pack;
-    panel(accent,0,0,0,.92,.897,.422,.198);
+    panel(bagColor,0,0,0,.92,.897,.422,.198);
     panel(leather,0,-.156,-.24,.68,.406,.147,.102);
-    panel(accent,0,-.185,-.264,.627,.299,.123,.082);
+    panel(bagColor,0,-.185,-.264,.627,.299,.123,.082);
     box(gold,.19,-.065,-.341,.024,.052,.014);
     line(leather,[[-.139,.414,0],[0,.545,0],[.139,.414,0]],.04);
     parent=trunk;
@@ -130,7 +132,7 @@ export function character(p){
     const satchel=joint(trunk,-.458,-1.114,depth);satchel.name='Shoulder bag';
     parent=satchel;
     panel(leather,0,0,0,.547,.405,.196,.075);
-    panel(accent,0,.072,.054,.559,.239,.149,.061);
+    panel(bagColor,0,.072,.054,.559,.239,.149,.061);
     box(gold,0,-.029,.142,.054,.043,.018);
     parent=trunk;
     line(ink,[[-.245,-.97,depth+.011],[.013,-.762,.558],[.31,-.502,.408],
@@ -139,9 +141,9 @@ export function character(p){
     for(const x of [-.68,-.242])part(gold,x,-.949,depth+.014,.043,.048,.045);
   }
   if(p.neck==='Scarf'){
-    part(accent,0,-.33,0,.598,.17,.549);box(accent,-.28,-.61,.457,.10,.245,.052).rotation.z=-.16;
+    part(p.scarfColor||accent,0,-.33,0,.598,.17,.549);box(p.scarfColor||accent,-.28,-.61,.457,.10,.245,.052).rotation.z=-.16;
   }else if(p.neck==='Necklace'){
-    line(gold,[[-.4,-.33,.3],[0,-.62,.474],[.4,-.33,.3]],.026);part(gold,0,-.645,.48,.076,.085,.03);
+    line(p.chainColor||gold,[[-.4,-.33,.3],[0,-.62,.474],[.4,-.33,.3]],.026);part(p.chainColor||gold,0,-.645,.48,.076,.085,.03);
   }
   for(const s of [-1,1]){
     // Keep the shoes apart even at the narrowest body setting.
@@ -189,11 +191,11 @@ export function character(p){
     parent=arm;part(shirt,0,-.156,0,.199,.328,.211);
     parent=elbow;part(tee?skin:shirt,0,-.119,0,tee?.133:.17,.239,tee?.148:.18);
     if(s<0&&p.watch==='On'){
-      part(ink,0,-.233,0,.176,.066,.181,new T.CylinderGeometry(1,.96,2,24));
-      part(gold,0,-.233,.164,.081,.081,.028);part('#313048',0,-.233,.184,.064,.064,.019);
+      part(p.watchColor||ink,0,-.233,0,.176,.066,.181,new T.CylinderGeometry(1,.96,2,24));
+      part(p.watchCase||gold,0,-.233,.164,.081,.081,.028);part('#313048',0,-.233,.184,.064,.064,.019);
     }
     parent=hand;
-    const glove=p.gloves==='On'?accent:skin;
+    const glove=p.gloves==='On'?(p.gloveColor||accent):skin;
     part(glove,0,0,0,.155,.187,.158);
     const thumb=part(glove,-s*.104,.027,.097,.077,.101,.078);
     arms.at(-1).thumb=thumb;
@@ -205,25 +207,25 @@ export function character(p){
         // The middle of the handle is inside the palm.
         line(leather,[[-.17,-.223,.022],[-.115,-.016,0],[0,.013,0],
           [.115,-.016,0],[.17,-.223,.022]],.031);
-        panel(accent,0,-.367,.028,.498,.352,.2,.068);
+        panel(bagColor,0,-.367,.028,.498,.352,.2,.068);
         panel(leather,0,-.291,.118,.492,.185,.057,.046);
         for(const x of [-.167,.167])part(gold,x,-.221,.133,.023,.023,.022);
         part(gold,0,-.377,.149,.039,.037,.018);
       }else if(item==='Coffee'){
         part('#fff2d6',0,.069,.205,.135,.18,.135,new T.CylinderGeometry(1,.79,2,24));
-        part('#b46742',0,.043,.205,.128,.071,.128,new T.CylinderGeometry(1,.92,2,24));
-        part(ink,0,.243,.205,.148,.026,.148,new T.CylinderGeometry(.954,1,2,28));
-        part(ink,0,.269,.205,.121,.014,.121,new T.CylinderGeometry(.96,1,2,28));
+        part(p.cupColor||'#b46742',0,.043,.205,.128,.071,.128,new T.CylinderGeometry(1,.92,2,24));
+        part(p.cupColor||ink,0,.243,.205,.148,.026,.148,new T.CylinderGeometry(.954,1,2,28));
+        part(p.cupColor||ink,0,.269,.205,.121,.014,.121,new T.CylinderGeometry(.96,1,2,28));
         part('#fff3cb',0,.053,.331,.038,.049,.008);
       }else if(item==='Phone'){
-        panel(ink,0,.069,.146,.237,.425,.059,.046);
+        panel(p.phoneColor||ink,0,.069,.146,.237,.425,.059,.046);
         panel('#8fe0dc',0,.069,.178,.204,.387,.01,.031);
         panel(ink,0,.237,.184,.078,.018,.006,.008);
         part('#ffffff',0,-.096,.184,.039,.006,.004);
       }else if(item==='Book'){
         panel('#fff2cc',.024,.045,.155,.33,.396,.096,.014);
-        for(const z of [.098,.215])panel(accent,.015,.045,z,.364,.435,.03,.021);
-        box(leather,-.143,.045,.16,.026,.218,.077);
+        for(const z of [.098,.215])panel(p.bookColor||accent,.015,.045,z,.364,.435,.03,.021);
+        box(new T.Color(p.bookColor||accent).multiplyScalar(.58),-.143,.045,.16,.026,.218,.077);
         for(const y of [.103,.15])box('#fff1be',.026,y,.233,.091,.008,.006);
       }
       if(item!=='Handbag'){
@@ -241,7 +243,7 @@ export function character(p){
   for(const s of [-1,1]){
     part(skin,s*w,.58,0,.165,.235,.14);
     part('#df886e',s*w,.58,.11,.08,.135,.04);
-    if(p.earrings==='On')part(gold,s*w,.395,.12,.064,.08,.063);
+    if(p.earrings==='On')part(p.earColor||gold,s*w,.395,.12,.064,.08,.063);
     const x=s*p.spacing/100,r=p.eyes/100;
     const eye=joint(parent,x,.675,z(x,.675));eyes.push(eye);
     const face=parent;parent=eye;
@@ -249,10 +251,10 @@ export function character(p){
     part('#ffffff',-.025,.052,.061,.026,.026,.015);
     parent=face;
     const tilt=p.brows==='Angled'?.06:p.mood==='Sad'?-.055:0;
-    line(hair,[-1,0,1].map(t=>{
-      const u=x+t*.109,v=.955+tilt*s*t+(!t&&p.brows!=='Straight'?.044:0);
+    line(p.browColor||hair,[-1,0,1].map(t=>{
+      const u=x+t*.12,v=.955+(p.browLift||0)*.006+tilt*s*t+(!t&&p.brows!=='Straight'?.044:0);
       return [u,v,z(u,v)+.021];
-    }),p.brows==='Bold'?.056:.032);
+    }),(p.brows==='Bold'?.053:.032)*(p.browWeight||100)/100);
     const cheek=s*.55*w;
     if(p.cheeks==='Blush')part(new T.Color(skin).lerp(new T.Color('#ff6774'),.42),cheek,.43,z(cheek,.43),.128,.059,.028).rotation.y=s*.6;
     if(p.cheeks==='Freckles')for(let i=0;i<6;i++){
@@ -261,11 +263,12 @@ export function character(p){
     }
     if(p.frames!=='None'){
       const shade=p.frames==='Shades',clear=p.frames==='Crystal';
-      const frame=p.frames==='Gold'?gold:clear?'#c4e5e9':ink;
+      const frame=shade?(p.shadesColor||ink):clear?(p.crystalColor||'#c4e5e9'):
+        p.frames==='Gold'?(p.goldColor||gold):(p.frameColor||ink);
       part(frame,x,.67,1.004,1,1,1,new T.TorusGeometry(.279,.024,10,40));
       if(shade||clear){
-        const lens=part('#272b44',x,.67,1.004,.279,.279,.027);
-        if(clear){lens.material.transparent=true;lens.material.opacity=.085;lens.material.depthWrite=false}
+        const lens=part((shade?p.lensColor:p.tintColor)||'#272b44',x,.67,1.004,.279,.279,.027);
+        if(clear){lens.material.transparent=true;lens.material.opacity=.18;lens.material.depthWrite=false}
       }
       line(frame,[[x+s*.279,.67,1.004],[s*w,.68,.11]],.023);
       line(frame,[[x-s*.279,.67,1.004],[0,.69,1.004]],.022);
@@ -284,11 +287,19 @@ export function character(p){
   part(skin,0,.49,.913,.092*nose,.084*nose,.093*nose);
   const mouth=joint(parent,0,.238,z(0,.238));
   const face=parent;parent=mouth;
-  const smile=p.mood==='Happy'?.128:p.mood==='Sad'?-.087:p.mood==='Calm'?0:p.smile/100;
-  if(p.mood==='Surprised')part(ink,0,0,.017,.079,.084,.041);
-  else line(ink,[-1,-.5,0,.5,1].map(t=>{
-    const x=t*.178,y=smile*t*t;return [x,y,z(x,y+.238)-z(0,.238)+.018];
-  }),.024);
+  // Update only the lip curve and end caps while dragging the slider.
+  const lip=joint(mouth);
+  function setSmile(value,surprised=false){
+    dispose(lip);
+    const previous=parent;parent=lip;
+    if(surprised)part(ink,0,0,.017,.079,.084,.041);
+    else line(ink,[-1,-.75,-.5,-.25,0,.25,.5,.75,1].map(t=>{
+      const x=t*.195,y=value*.01*(t*t-.39);
+      return [x,y,z(x,y+.238)-z(0,.238)+.021];
+    }),.024);
+    parent=previous;
+  }
+  setSmile(({Happy:13,Sad:-9,Calm:0})[p.mood]??p.smile,p.mood==='Surprised');
   const open=part(ink,0,.017,.019,.158,.093,.042);open.visible=false;parent=face;
   // A continuous scalp follows the ellipsoid, down to a lower hairline
   // at the nape. Close the underside inside the head for the print sampler.
@@ -362,19 +373,19 @@ export function character(p){
     line(ink,arc,.073);
     for(const s of [-1,1]){
       part(ink,s*w*(radius-.04),.625,0,big?.335:.196,.345,.318);
-      part(accent,s*w*(radius+.061),.625,0,big?.244:.159,.285,.255);
+      part(hatColor,s*w*(radius+.061),.625,0,big?.244:.159,.285,.255);
     }
   }else if(covered){
     const cap=p.hat==='Cap';
     const faceParent=parent;
     parent=joint(parent);parent.scale.set(w,1,.95);
-    shape(accent,[[0,1.216],[1.047,1.216],[1.072,1.267],[1.057,1.415],
+    shape(hatColor,[[0,1.216],[1.047,1.216],[1.072,1.267],[1.057,1.415],
       [.99,1.627],[.848,1.806],[.643,1.946],[.367,2.053],[0,2.096]]);
     if(cap){
-      part(accent,0,1.239,.91,.962,.072,.685);
-      part(accent,0,2.084,0,.111,.063,.111);
+      part(hatColor,0,1.239,.91,.962,.072,.685);
+      part(hatColor,0,2.084,0,.111,.063,.111);
     }else{
-      shape(accent,[[0,1.15],[1.052,1.15],[1.105,1.19],[1.105,1.354],[1.068,1.398],[0,1.398]]);
+      shape(hatColor,[[0,1.15],[1.052,1.15],[1.105,1.19],[1.105,1.354],[1.068,1.398],[0,1.398]]);
       part('#fff9ec',0,2.178,0,.209,.198,.209);
     }
     parent=faceParent;
@@ -382,5 +393,5 @@ export function character(p){
   const kiss=joint(body);parent=kiss;
   if(p.action==='Blow kiss')for(const s of [-1,1])
     part('#ff486a',s*.06,0,0,.088,.148,.054).rotation.z=-s*.56;
-  return {base,body,head,legs,arms,eyes,mouth,open,height,p,kiss};
+  return {base,body,head,legs,arms,eyes,mouth,open,height,p,kiss,setSmile};
 }

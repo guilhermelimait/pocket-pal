@@ -1,31 +1,56 @@
-import {studio} from './model.js?v=4';
-import {analyze} from './photo.js';
+import {studio} from './model.js?v=41';
 const $=id=>document.getElementById(id);
-import {actions} from './motion.js?v=4';
-import {icon} from './icons.js?v=4';
+import {actions} from './motion.js?v=41';
+import {icon} from './icons.js?v=41';
 const groups={
  Start:['sex','nickname','skin'],
- Face:['mood','cheeks','width','nose','smile','skin'],
- Hair:['style','hair','beard','brows'],
+ Face:['mood','smile','cheeks','width','nose','skin'],
+ Hair:['style','hair','beard'],
+ Brows:['brows','browColor','browLift','browWeight'],
  Eyes:['frames','iris','eyes','spacing'],
  Body:['height','build'],
- Outfit:['bottom','cut','pants','top','shirt','pattern','shoes','sole'],
- Extras:['hat','bag','prop','neck','watch','earrings','gloves','accent'],
+ Outfit:['bottom','cut','pants','top','shirt','pattern','accent','shoes','sole'],
+ Extras:['hat','bag','prop','neck','watch','earrings','gloves'],
  Studio:[]
 };
-const titles=['Create your pal','Shape the face','Choose a hairstyle','Eyes & glasses','Set the proportions','Pick an outfit','Add accessories','Set the scene'];
+const titles=['Create your pal','Shape the face','Choose a hairstyle','Style your brows','Eyes & glasses','Set the proportions','Pick an outfit','Add accessories','Set the scene'];
 const steps=Object.keys(groups);
 const presets={
  Male:{style:'Sweep',shirt:'#ff643b',hair:'#402832',bottom:'Pants',pants:'#344268',height:100,build:100},
  Female:{style:'Bob',shirt:'#9b83ed',hair:'#623b32',bottom:'Skirt',pants:'#485997',height:98,build:94},
  Custom:{style:'Curls',shirt:'#24aa97',hair:'#392d43',bottom:'Jeans',pants:'#487bb0',height:100,build:100}
 };
+const colorSlots={
+  frames:{Black:['frameColor'],Gold:['goldColor'],Crystal:['crystalColor','tintColor'],Shades:['shadesColor','lensColor']},
+  hat:{Cap:['capColor'],Beanie:['beanieColor'],Headphones:['phonesColor']},
+  bag:{Backpack:['packColor'],'Shoulder bag':['satchelColor'],Handbag:['handbagColor']},
+  prop:{Coffee:['cupColor'],Phone:['phoneColor'],Book:['bookColor']},
+  neck:{Scarf:['scarfColor'],Necklace:['chainColor']},
+  watch:{On:['watchColor','watchCase']},earrings:{On:['earColor']},gloves:{On:['gloveColor']}
+};
+const extraTiles=['brows','watch','earrings','gloves'];
+const smiles={Happy:13,Calm:0,Sad:-9,Surprised:0};
+const palette=['#29212c','#fff9ec','#ecb044','#dc5747','#4473cf','#168775','#aa71c8'];
+const color=(name,start)=>[name,start,...palette.filter(c=>c!==start).slice(0,6)];
 const settings={
+  frameColor:color('Frame color','#29212c'),goldColor:color('Frame color','#ecb044'),
+  crystalColor:color('Frame color','#c4e5e9'),tintColor:color('Lens tint','#272b44'),
+  shadesColor:color('Frame color','#29212c'),lensColor:color('Lens color','#272b44'),
+  capColor:color('Cap color','#faad41'),beanieColor:color('Beanie color','#faad41'),
+  phonesColor:color('Headphone color','#faad41'),
+  packColor:color('Backpack color','#faad41'),satchelColor:color('Shoulder bag color','#faad41'),
+  handbagColor:color('Handbag color','#faad41'),cupColor:color('Lid & sleeve','#b46742'),
+  phoneColor:color('Phone case','#29212c'),bookColor:color('Book cover','#faad41'),
+  scarfColor:color('Scarf color','#faad41'),chainColor:color('Necklace color','#ecb044'),
+  watchColor:color('Watch strap','#29212c'),watchCase:color('Watch case','#ecb044'),
+  earColor:color('Earring color','#ecb044'),gloveColor:color('Glove color','#faad41'),
+  browColor:['Brow color','#402832','#211d22','#804226','#b55d3b','#f4be69','#c5bec8','#8952bc'],
+  browLift:['Brow height',-9,11,0],browWeight:['Thickness',60,145,100],
   sex:['Sex','Custom','Male','Female'],nickname:['Name',''],
   cut:['Skirt shape','Pleated','Smooth','Flared'],
   skin:['Skin tone','#ffdfbf','#f8c298','#e7a477','#bf7853','#965238','#68392c','#452d27'],
   width:['Face width',84,114,100],eyes:['Eye size',72,132,100],
-  spacing:['Eye spacing',30,41,35],smile:['Smile',-5,14,9],
+  spacing:['Eye spacing',30,41,35],smile:['Smile',-14,14,9],
   style:['Haircut','Sweep','Curls','Bob','Bald','Long','Side part','Buzz','Fade','Braids','Coils','Bun','Double buns','Ponytail','Pigtails','Mohawk','Waves','Fringe'],
   beard:['Facial hair','None','Mustache','Stubble','Beard'],
   brows:['Brows','Arch','Straight','Bold','Angled'],
@@ -37,7 +62,7 @@ const settings={
   shoes:['Shoes','Sneakers','Boots','Sandals'],
   sole:['Shoe color','#fff9ec','#313048','#ae572d','#679ea3','#f48265'],
   pattern:['Pattern or logo','Plain','Stripes','Dots','Heart','Star'],
-  accent:['Accessory & motif color','#faad41','#394971','#c25b41','#99ceaf','#f7cced','#ebebf3'],
+  accent:['Outfit accent','#faad41','#394971','#c25b41','#99ceaf','#f7cced','#ebebf3'],
   hat:['Headwear','None','Cap','Beanie','Headphones'],
   bag:['Bag','None','Backpack','Shoulder bag','Handbag'],
   prop:['Hold','None','Phone','Coffee','Book'],
@@ -81,6 +106,7 @@ function validate(values,base){
     else if(typeof a==='string'&&(a.startsWith('#')?typeof v==='string'&&/^#[a-f0-9]{6}$/i.test(v):[a,b,...rest].includes(v)))next[key]=v;
     else throw Error('Invalid setting');
   }
+  if(Object.hasOwn(smiles,next.mood))next.smile=smiles[next.mood];
   return next;
 }
 function update(values){p=validate(values,p);render();panel();
@@ -113,15 +139,15 @@ function panel(){
   const box=$('panel'),i=steps.indexOf(tab);
   box.replaceChildren();
   [...nav.children].forEach((b,j)=>b.setAttribute('aria-current',i===j?'step':'false'));
-  $('counter').textContent='STEP 0'+(i+1)+' / 08';
+  $('counter').textContent='STEP 0'+(i+1)+' / 0'+steps.length;
   $('title').textContent=titles[i];
   $('prev').hidden=i===0;
-  $('next').replaceChildren(i===7?'Export':'Next · '+steps[i+1],icon(i===7?'download':'next'));
-  $('cameraBox').hidden=tab!=='Studio';$('photoBox').hidden=tab!=='Start';
+  $('next').replaceChildren(i===steps.length-1?'Export':'Next · '+steps[i+1],icon(i===steps.length-1?'download':'next'));
+  $('cameraBox').hidden=tab!=='Studio';
   if(tab==='Studio'){
     element('p',box,'help','Drag the preview to rotate. Pick a motion below your pal or pause to capture a pose.');
   }
-  for(const key of groups[tab]){
+  for(const key of groups[tab].flatMap(k=>[k,...(colorSlots[k]?.[p[k]]||[])])){
     if(key==='cut'&&!['Skirt','Dress'].includes(p.bottom))continue;
     if(key==='pants'&&p.bottom==='Dress')continue;
     if(key==='top'&&p.bottom==='Dress')continue;
@@ -135,7 +161,7 @@ function panel(){
       el.type='range';el.min=options[0];el.max=options[1];
       el.oninput=()=>{
         out.value=p[key]=+el.value;
-        if(key==='smile'){p.mood='Custom';mark('mood')}
+        if(key==='smile'){p.mood='Custom';mark('mood');scene.smile(slot-1,p.smile);return}
         render();
       };
     }else if(options[0].startsWith('#')){
@@ -147,9 +173,13 @@ function panel(){
       }
       el.title='Custom color';el.oninput=()=>{p[key]=el.value;render();mark(key)};
       colors.append(el);mark(key);
+      if(key==='browColor'){
+        const match=element('button',row,'match','Match hair');
+        match.onclick=e=>{e.preventDefault();p.browColor=el.value=p.hair;mark(key);render()};
+      }
     }else{
       row.removeAttribute('for');row.id=key+'Label';
-      const tiled=tileKeys.includes(key);
+      const detail=extraTiles.includes(key),tiled=detail||tileKeys.includes(key);
       const list=element('div',box,tiled?'tiles '+key:'segments');
       list.id=key+'List';list.setAttribute('role','group');list.setAttribute('aria-labelledby',row.id);
       for(const value of key==='sex'?['Male','Female','Custom']:options){
@@ -157,19 +187,29 @@ function panel(){
         if(tiled){
           const index=tilePositions.get(key+value);
           const preview=element('span',b,'preview');
+          if(detail){
+            const offset=extraTiles.slice(0,extraTiles.indexOf(key)).reduce((count,k)=>count+settings[k].length-1,0);
+            preview.style.backgroundImage="url('details.webp?v=41')";
+            preview.style.backgroundPosition=(offset+options.indexOf(value))*100/9+'% 0';
+            preview.style.backgroundSize='1000% 100%';
+          }else{
           preview.style.backgroundSize='1000% '+rows*100+'%';
-          preview.style.backgroundPosition=(index%10)*100/9+'% '+Math.floor(index/10)*100/(rows-1)+'%';
+          preview.style.backgroundPosition=(index%10)*100/9+'% '+Math.floor(index/10)*100/(rows-1)+'%';}
         }
-        element('span',b,'caption',value);
+        element('span',b,'caption',detail&&key!=='brows'?(value==='Off'?'None':label):value);
         if(tiled)b.append(icon('check'));
         b.onclick=()=>{
           if(key==='sex'){
-            if(value!==p.sex)Object.assign(p,presets[value]);
+            if(value!==p.sex){if(p.browColor===p.hair)p.browColor=presets[value].hair;Object.assign(p,presets[value])}
           }
           p[key]=value;
+          if(key==='mood'&&Object.hasOwn(smiles,value)){
+            p.smile=smiles[value];$('smile').value=p.smile;
+            $('smile').previousElementSibling.querySelector('output').value=p.smile;
+          }
           if(key==='bottom'&&value==='Jeans')p.pants='#487bb0';
           render();
-          if(key==='bottom'||key==='sex'){
+          if(key==='bottom'||key==='sex'||colorSlots[key]){
             panel();document.querySelector('#'+key+'List [aria-pressed=true]').focus({preventScroll:true});
           }else mark(key);
         };
@@ -190,10 +230,10 @@ function updateName(){
 function spin(value){scene.rotate(value);$('spin').setAttribute('aria-pressed',value)}
 $('spin').onclick=()=>spin($('spin').getAttribute('aria-pressed')!=='true');
 $('minus').onclick=()=>scene.scale(.9);$('plus').onclick=()=>scene.scale(1.11);
-let request=0;
-$('reset').onclick=()=>{request++;spin(false);scene.reset();tab='Start';update({...defaults,...presets.Custom});$('status').textContent='Reset to the original design.'};
+
+$('reset').onclick=()=>{spin(false);scene.reset();tab='Start';update({...defaults,...presets.Custom});$('status').textContent='Reset to the original design.'};
 $('random').onclick=()=>{
-  request++;
+  
   const values={};
   for(const [key,[,...a]] of Object.entries(settings)){
     if(['action','nickname','sex'].includes(key))continue;
@@ -203,46 +243,41 @@ $('random').onclick=()=>{
   update(values);$('status').textContent='New look ready to edit.';
 };
 $('busy').oncancel=e=>e.preventDefault();
-async function photo(file){
-  if(!file||$('busy').open)return;
-  const id=++request;
-  $('status').textContent='Reading facial landmarks on this device…';
-  try{
-    const result=await analyze(file);
-    if(id!==request)return;
-    update(result);$('status').textContent='Portrait applied. Adjust the colors and haircut to taste.';
-  }catch(e){if(id===request)$('status').textContent=/^(No face|Choose a)/.test(e.message)?e.message:'Could not read the portrait. Check the image and local model files.'}
-}
-$('photo').onchange=e=>{photo(e.target.files[0]);e.target.value=''};
-window.ondragover=e=>e.preventDefault();
-window.ondrop=e=>{e.preventDefault();photo(e.dataTransfer.files[0])};
 function download(name,url){
   const link=document.createElement('a');link.download=name;link.href=url;link.click();
 }
 $('save').onclick=()=>{download('pocket-pal.png',scene.png());$('out').close()};
-$('export').onclick=()=>download('pocket-pal.json','data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({version:4,avatar:slot===1?p:other,partner:slot===1?other:p},null,2)));
+$('export').onclick=()=>download('pocket-pal.json','data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({version:5,avatar:slot===1?p:other,partner:slot===1?other:p},null,2)));
 $('load').onclick=()=>$('json').click();
 $('json').onchange=async e=>{
   const file=e.target.files[0];if(!file)return;e.target.value='';
   try{
     if(file.size>50000)throw Error();
     const data=JSON.parse(await file.text());
-    if(![1,3,4].includes(data.version)||!data.avatar||!['skin','shirt','hair','style'].every(k=>Object.hasOwn(data.avatar,k)))throw Error();
-    const first=validate(data.avatar,defaults);
-    const second=data.partner?validate(data.partner,defaults):null;
-    request++;p=first;other=second;slot=1;render();panel();$('status').textContent='Design opened.';
+    if(![1,3,4,5].includes(data.version)||!data.avatar||!['skin','shirt','hair','style'].every(k=>Object.hasOwn(data.avatar,k)))throw Error();
+    function restore(saved){
+      const base=validate(saved,defaults);
+      if(data.version<5){
+        base.browColor=base.hair;
+        for(const key of ['capColor','beanieColor','phonesColor','packColor','satchelColor','handbagColor','bookColor','scarfColor','gloveColor'])base[key]=base.accent;
+      }
+      return base;
+    }
+    const first=restore(data.avatar);
+    const second=data.partner?restore(data.partner):null;
+    p=first;other=second;slot=1;render();panel();$('status').textContent='Design opened.';
   }catch{$('status').textContent='Choose a valid Pocket Pal JSON design.'}
 };
 for(const name of actions)$('motion').add(new Option(name,name));
 $('motion').onchange=e=>{p.action=e.target.value;scene.pause(false);render()};
 $('pause').onclick=()=>{scene.pause(!scene.paused);$('pause').replaceChildren(icon(scene.paused?'play':'pause'));$('pause').setAttribute('aria-label',scene.paused?'Play':'Pause')};
 $('pair').onclick=()=>{
-  request++;
+  
   if(other){other=null;slot=1}
   else{other=p;slot=2;tab='Start';p={...defaults,...presets.Custom,action:'Wave'}}
   render();panel();
 };
-$('switcher').onclick=()=>{request++;[p,other]=[other,p];slot=3-slot;render();panel()};
+$('switcher').onclick=()=>{[p,other]=[other,p];slot=3-slot;render();panel()};
 function view(){scene.setView($('transparent').checked?null:$('bg').value,+$('tilt').value,+$('light').value,$('shadow').checked)}
 for(const id of ['tilt','bg','shadow','transparent','light'])$(id).oninput=()=>{if(id==='bg')$('transparent').checked=false;view()};
 $('center').onclick=()=>{spin(false);scene.reset();$('tilt').value=4;view()};
@@ -252,7 +287,7 @@ for(const id of ['gif','video','stl','mf'])$(id).onclick=async()=>{
   try{
     const movie=id==='gif'||id==='video';
     const blob=movie?await scene.movie(id,progress):
-      await (await import('./print.js?v=4')).figurine(p,+$('mm').value,$('name').value,id==='mf',progress);
+      await (await import('./print.js?v=41')).figurine(p,+$('mm').value,$('name').value,id==='mf',progress);
     const ext=id==='video'?(blob.type.includes('mp4')?'mp4':'webm'):id==='mf'?'3mf':id;
     const url=URL.createObjectURL(blob);download('pocket-pal.'+ext,url);
     setTimeout(()=>URL.revokeObjectURL(url),60000);$('status').textContent='Export ready · '+ext.toUpperCase();
