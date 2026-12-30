@@ -39,7 +39,7 @@ input[type=text],#name{width:100%;border:1px solid #d5dfe6;border-radius:12px;ba
 input[type=range]{width:100%;accent-color:var(--teal);cursor:pointer;margin:4px 0}
 input[type=checkbox]{accent-color:var(--teal)}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
-.tiles.sex,.tiles.cut,.tiles.shoes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tiles.cheeks,.tiles.sex,.tiles.cut,.tiles.shoes{grid-template-columns:repeat(3,minmax(0,1fr))}
 .tiles button{display:flex;flex-direction:column;gap:0;position:relative;padding:0;overflow:hidden;border:1px solid #e1e6eb;border-radius:15px;font-size:13px}
 .preview{display:block;width:100%;aspect-ratio:176/148;background:#f1f5f8 url('looks.webp?v=4') no-repeat}
 .sex .preview{background-color:#deecff}.sex button:nth-child(2) .preview{background-color:#ede4fb}.sex button:nth-child(3) .preview{background-color:#d5f3eb}
@@ -110,3 +110,5 @@ nav{padding:6px 4px;gap:0}nav button{font-size:10px;padding:7px 0;gap:3px}nav .i
 .tiles.brows{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:420px){nav button{font-size:9px}nav .icon{width:18px;height:18px}}
 @media(max-width:350px){nav{overflow-x:auto;grid-template-columns:repeat(9,38px)}}
+
+.tiles.pattern .caption{font-size:clamp(10px,2.8vw,12px)}

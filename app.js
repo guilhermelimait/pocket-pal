@@ -1,7 +1,7 @@
-import {studio} from './model.js?v=41';
+import {studio} from './model.js?v=42';
 const $=id=>document.getElementById(id);
-import {actions} from './motion.js?v=41';
-import {icon} from './icons.js?v=41';
+import {actions} from './motion.js?v=42';
+import {icon} from './icons.js?v=42';
 const groups={
  Start:['sex','nickname','skin'],
  Face:['mood','smile','cheeks','width','nose','skin'],
@@ -29,6 +29,7 @@ const colorSlots={
   watch:{On:['watchColor','watchCase']},earrings:{On:['earColor']},gloves:{On:['gloveColor']}
 };
 const extraTiles=['brows','watch','earrings','gloves'];
+const eyeMoods={Loving:12,Wink:8,Joyful:14,Sleepy:1,Starry:10};
 const smiles={Happy:13,Calm:0,Sad:-9,Surprised:0};
 const palette=['#29212c','#fff9ec','#ecb044','#dc5747','#4473cf','#168775','#aa71c8'];
 const color=(name,start)=>[name,start,...palette.filter(c=>c!==start).slice(0,6)];
@@ -55,13 +56,13 @@ const settings={
   beard:['Facial hair','None','Mustache','Stubble','Beard'],
   brows:['Brows','Arch','Straight','Bold','Angled'],
   nose:['Nose size',55,155,100],height:['Height',85,114,100],build:['Body width',83,120,100],
-  mood:['Expression','Custom','Happy','Sad','Surprised','Calm'],
+  mood:['Expression','Custom','Happy','Sad','Surprised','Calm',...Object.keys(eyeMoods)],
   cheeks:['Cheeks','Blush','Freckles','None'],
-  top:['Top','Sweater','T-shirt','Jacket','Hoodie'],
+  top:['Top','Sweater','T-shirt','Jacket','Hoodie','Polo','Jersey','Raglan'],
   bottom:['Bottom','Pants','Jeans','Shorts','Skirt','Dress'],
   shoes:['Shoes','Sneakers','Boots','Sandals'],
   sole:['Shoe color','#fff9ec','#313048','#ae572d','#679ea3','#f48265'],
-  pattern:['Pattern or logo','Plain','Stripes','Dots','Heart','Star'],
+  pattern:['Shirt design','Plain','Stripes','Dots','Heart','Star','Nike','Vans','Checkers','Astronaut','Bolt'],
   accent:['Outfit accent','#faad41','#394971','#c25b41','#99ceaf','#f7cced','#ebebf3'],
   hat:['Headwear','None','Cap','Beanie','Headphones'],
   bag:['Bag','None','Backpack','Shoulder bag','Handbag'],
@@ -113,8 +114,11 @@ function update(values){p=validate(values,p);render();panel();
 }
 const tilePositions=new Map();
 let offset=0;
-for(const key of tileKeys)for(const value of settings[key].slice(1))tilePositions.set(key+value,offset++);
+const originalCounts={mood:5,top:4,pattern:5};
+for(const key of tileKeys)for(const value of settings[key].slice(1,1+(originalCounts[key]??settings[key].length)))tilePositions.set(key+value,offset++);
 const rows=Math.ceil(offset/10);
+const collection=['mood','cheeks','top','pattern'];
+const cards=collection.flatMap(k=>settings[k].slice(1).map(v=>k+v));
 function element(tag,parent,cls,text){
   const node=document.createElement(tag);node.className=cls||'';
   if(text!==undefined)node.textContent=text;parent.append(node);return node;
@@ -161,7 +165,7 @@ function panel(){
       el.type='range';el.min=options[0];el.max=options[1];
       el.oninput=()=>{
         out.value=p[key]=+el.value;
-        if(key==='smile'){p.mood='Custom';mark('mood');scene.smile(slot-1,p.smile);return}
+        if(key==='smile'){if(!Object.hasOwn(eyeMoods,p.mood)){p.mood='Custom';mark('mood')}scene.smile(slot-1,p.smile);return}
         render();
       };
     }else if(options[0].startsWith('#')){
@@ -179,7 +183,7 @@ function panel(){
       }
     }else{
       row.removeAttribute('for');row.id=key+'Label';
-      const detail=extraTiles.includes(key),tiled=detail||tileKeys.includes(key);
+      const detail=extraTiles.includes(key),tiled=detail||collection.includes(key)||tileKeys.includes(key);
       const list=element('div',box,tiled?'tiles '+key:'segments');
       list.id=key+'List';list.setAttribute('role','group');list.setAttribute('aria-labelledby',row.id);
       for(const value of key==='sex'?['Male','Female','Custom']:options){
@@ -187,9 +191,14 @@ function panel(){
         if(tiled){
           const index=tilePositions.get(key+value);
           const preview=element('span',b,'preview');
-          if(detail){
+          if(collection.includes(key)){
+            const i=cards.indexOf(key+value);
+            preview.style.backgroundImage="url('collection.webp?v=42')";
+            preview.style.backgroundSize='1000% 300%';
+            preview.style.backgroundPosition=i%10*100/9+'% '+Math.floor(i/10)*50+'%';
+          }else if(detail){
             const offset=extraTiles.slice(0,extraTiles.indexOf(key)).reduce((count,k)=>count+settings[k].length-1,0);
-            preview.style.backgroundImage="url('details.webp?v=41')";
+            preview.style.backgroundImage="url('details.webp?v=42')";
             preview.style.backgroundPosition=(offset+options.indexOf(value))*100/9+'% 0';
             preview.style.backgroundSize='1000% 100%';
           }else{
@@ -203,8 +212,8 @@ function panel(){
             if(value!==p.sex){if(p.browColor===p.hair)p.browColor=presets[value].hair;Object.assign(p,presets[value])}
           }
           p[key]=value;
-          if(key==='mood'&&Object.hasOwn(smiles,value)){
-            p.smile=smiles[value];$('smile').value=p.smile;
+          if(key==='mood'&&value!=='Custom'){
+            p.smile=smiles[value]??eyeMoods[value];$('smile').value=p.smile;
             $('smile').previousElementSibling.querySelector('output').value=p.smile;
           }
           if(key==='bottom'&&value==='Jeans')p.pants='#487bb0';
@@ -287,7 +296,7 @@ for(const id of ['gif','video','stl','mf'])$(id).onclick=async()=>{
   try{
     const movie=id==='gif'||id==='video';
     const blob=movie?await scene.movie(id,progress):
-      await (await import('./print.js?v=41')).figurine(p,+$('mm').value,$('name').value,id==='mf',progress);
+      await (await import('./print.js?v=42')).figurine(p,+$('mm').value,$('name').value,id==='mf',progress);
     const ext=id==='video'?(blob.type.includes('mp4')?'mp4':'webm'):id==='mf'?'3mf':id;
     const url=URL.createObjectURL(blob);download('pocket-pal.'+ext,url);
     setTimeout(()=>URL.revokeObjectURL(url),60000);$('status').textContent='Export ready · '+ext.toUpperCase();

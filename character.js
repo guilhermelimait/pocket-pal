@@ -15,7 +15,7 @@ export function character(p){
   const bagColor=p[p.bag==='Shoulder bag'?'satchelColor':p.bag==='Handbag'?'handbagColor':'packColor']||accent;
   const hatColor=p[p.hat==='Headphones'?'phonesColor':p.hat==='Beanie'?'beanieColor':'capColor']||accent;
   const top=p.bottom==='Dress'?'Sweater':p.top;
-  const tee=top==='T-shirt',coat=top==='Jacket',hood=top==='Hoodie';
+  const tee=['T-shirt','Polo','Jersey','Raglan'].includes(top),coat=top==='Jacket',hood=top==='Hoodie';
   const breadth=p.build/100,height=p.height/100;
   const trunk=joint(body);trunk.scale.x=breadth;
   let parent=trunk;
@@ -80,27 +80,100 @@ export function character(p){
   }
   if(hood){
     part(shirt,0,-.38,-.31,.61,.32,.4);
-    part(shirt,0,-.9,.41,.32,.13,.084);
-    for(const s of [-1,1])line('#fff4de',[[s*.108,-.37,.415],[s*.14,-.68,.46]],.018);
+    if(p.pattern==='Plain')part(shirt,0,-.9,.41,.32,.13,.084);
+    for(const s of [-1,1])line('#fff4de',[[s*.235,-.37,.415],[s*.29,-.64,.41]],.018);
   }
   if(coat){
-    box(ink,0,-.735,.415,.04,.325,.06);
-    for(const s of [-1,1])line(accent,[[s*.23,-.33,.36],[s*.09,-.62,.45]],.033);
+    if(p.pattern==='Plain')box(ink,0,-.735,.415,.04,.325,.06);
+    for(const s of [-1,1])line(accent,[[s*.23,-.33,.36],[s*.14,-.515,.428]],.033);
   }
   if(p.pattern==='Stripes')for(const [y,r] of [[-.64,.59],[-.81,.615],[-.98,.62]])
     shape(accent,[[0,y-.034],[r+.008,y-.034],[r+.008,y+.034],[0,y+.034]],.77);
   if(p.pattern==='Dots')for(let j=0;j<3;j++)for(let i=-2;i<=2;i++){
     const x=i*.176+.03*(j%2);part(accent,x,-.62-j*.16,.456*Math.sqrt(1-(x/.6)**2),.038,.038,.03);
   }
-  if(p.pattern==='Star'){
-    const star=new T.Shape();
-    for(let i=0;i<10;i++){
-      const a=i*PI/5,r=i%2?.1:.21;star[i?'lineTo':'moveTo'](r*Math.sin(a),r*Math.cos(a));
-    }
-    star.closePath();part(accent,0,-.73,.39,1,1,1,new T.ExtrudeGeometry(star,{depth:.1,bevelEnabled:false}));
+  function heart(){
+    const q=new T.Shape();
+    q.moveTo(0,.52);
+    q.bezierCurveTo(.47,1.26,1.05,.86,1,.29);
+    q.bezierCurveTo(.96,-.17,.43,-.58,0,-.98);
+    q.bezierCurveTo(-.43,-.58,-.96,-.17,-1,.29);
+    q.bezierCurveTo(-1.05,.86,-.47,1.26,0,.52);
+    return q;
   }
-  if(p.pattern==='Heart'){
-    for(const s of [-1,1])part(accent,s*.069,-.726,.454,.104,.176,.052).rotation.z=-s*.56;
+  function star(){
+    const q=new T.Shape();
+    for(let i=0;i<10;i++){
+      const a=i*PI/5,r=i%2?.46:1;q[i?'lineTo':'moveTo'](r*Math.sin(a),r*Math.cos(a));
+    }
+    q.closePath();return q;
+  }
+  function solid(q,c,x,y,z,size,d=.045){
+    const g=new T.ExtrudeGeometry(q,{depth:d,bevelEnabled:false,curveSegments:12});
+    return part(c,x,y,z,size,size,1,g);
+  }
+  // Wrap the artwork onto the chest. Split large triangles before bending them.
+  function badge(q,c,size,x=0,y=-.748){
+    const src=new T.ExtrudeGeometry(q,{depth:.052,bevelEnabled:false,curveSegments:10});
+    const a=src.attributes.position,verts=[];
+    function triangle(u,v,w){
+      if(Math.max(u.distanceTo(v),v.distanceTo(w),w.distanceTo(u))>.115){
+        const m=u.clone().lerp(v,.5),n=v.clone().lerp(w,.5),o=w.clone().lerp(u,.5);
+        triangle(u,m,o);triangle(m,v,n);triangle(o,n,w);triangle(m,n,o);return;
+      }
+      for(const pt of [u,v,w]){
+        const r=.59+Math.min(.03,(-pt.y-.64)*.13);
+        verts.push(pt.x,pt.y,.76*Math.sqrt(r*r-pt.x*pt.x)+pt.z-.028);
+      }
+    }
+    const point=i=>new T.Vector3(a.getX(i)*size+x,a.getY(i)*size+y,a.getZ(i));
+    for(let i=0;i<a.count;i+=3)triangle(point(i),point(i+1),point(i+2));
+    src.dispose();
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.computeVertexNormals();
+    part(c,0,0,0,1,1,1,g);
+  }
+  if(top==='Jersey'||top==='Polo'){
+    for(const s of [-1,1]){
+      line(accent,[[s*.29,-.36,.355],[s*.165,-.46,.414],[0,-.541,.438]],.028);
+      if(top==='Polo')part(accent,s*.18,-.422,.383,.146,.069,.056).rotation.z=s*.48;
+    }
+  }
+  if(p.pattern==='Heart')badge(heart(),accent,.205);
+  if(p.pattern==='Star')badge(star(),accent,.21);
+  if(p.pattern==='Bolt'){
+    const q=new T.Shape();q.moveTo(.12,1);
+    for(const [x,y] of [[-.68,-.08],[-.1,-.08],[-.32,-1],[.72,.23],[.16,.23],[.48,1]])q.lineTo(x,y);
+    q.closePath();badge(q,accent,.202);
+  }
+  if(p.pattern==='Checkers'){
+    for(let i=-3;i<=3;i++)for(let j=-1;j<=1;j++)if((i+j)%2===0){
+      const q=new T.Shape();q.moveTo(-1,-1);q.lineTo(1,-1);q.lineTo(1,1);q.lineTo(-1,1);q.closePath();
+      badge(q,accent,.047,i*.094,-.76+j*.094);
+    }
+  }
+  if(p.pattern==='Astronaut'){
+    const white='#fff9eb';
+    part(accent,0,-.873,.45,.144,.082,.055);
+    for(const s of [-1,1])part(accent,s*.164,-.713,.45,.042,.078,.045);
+    part(white,0,-.704,.453,.178,.166,.074);
+    part('#182448',0,-.712,.495,.147,.112,.054);
+    part('#85deed',-.061,-.674,.542,.045,.02,.012).rotation.z=.45;
+    part(white,.065,-.751,.544,.014,.014,.01);
+    for(const s of [-1,1])solid(star(),accent,s*.255,-.705+s*.095,.39,.052,.059);
+  }
+  // Original block lettering with individually drawn strokes.
+  if(['Nike','Vans'].includes(p.pattern)){
+    const strokes={N:'06 00 46 40',I:'00 40|20 26|06 46',K:'00 06|40 03 46',E:'40 00 06 46|03 33',
+      V:'00 26 40',A:'06 20 46|14 34',S:'40 10 01 02 13 33 44 45 36 06'};
+    [...p.pattern.toUpperCase()].forEach((letter,i)=>{
+      for(const path of strokes[letter].split('|')){
+        const pts=path.split(' ').map(([u,v])=>{
+          const x=(i-1.5)*.167+(u-2)*.026+(3-v)*.006,y=-.75+(3-v)*.031;
+          return [x,y,.76*Math.sqrt((.59+(-y-.64)*.13)**2-x*x)+.011];
+        });
+        for(let j=1;j<pts.length;j++)line(accent,[pts[j-1],pts[j]],.019);
+      }
+    });
   }
   // Rounded leather panels are solid meshes so they also work in print exports.
   function panel(c,x,y,z,w,h,d,r=.045){
@@ -188,7 +261,11 @@ export function character(p){
     if(p.shoes==='Sneakers')for(const z of [.19,.254])box('#ffffff',0,.094,z,.094,.016,.024);
     const arm=joint(body,s*.505*breadth,-.49),elbow=joint(arm,0,-.359),hand=joint(elbow,0,-.354);
     arms.push({arm,elbow,hand,s});
-    parent=arm;part(shirt,0,-.156,0,.199,.328,.211);
+    parent=arm;part(top==='Raglan'?accent:shirt,0,-.156,0,.199,.328,.211);
+    if(top==='Jersey')for(const y of [-.24,-.301]){
+      const r=Math.sqrt(1-((y+.156)/.328)**2);
+      part(accent,0,y,0,.207*r,.017,.219*r,new T.CylinderGeometry(1.02,.97,2,32));
+    }
     parent=elbow;part(tee?skin:shirt,0,-.119,0,tee?.133:.17,.239,tee?.148:.18);
     if(s<0&&p.watch==='On'){
       part(p.watchColor||ink,0,-.233,0,.176,.066,.181,new T.CylinderGeometry(1,.96,2,24));
@@ -247,8 +324,19 @@ export function character(p){
     const x=s*p.spacing/100,r=p.eyes/100;
     const eye=joint(parent,x,.675,z(x,.675));eyes.push(eye);
     const face=parent;parent=eye;
-    part(p.iris,0,0,0,.101*r,.154*r,.065);
-    part('#ffffff',-.025,.052,.061,.026,.026,.015);
+    if(['Loving','Starry','Sleepy','Joyful','Wink'].includes(p.mood))eye.rotation.y=s*.37;
+    if(p.mood==='Loving'||p.mood==='Starry'){
+      const love=p.mood==='Loving';
+      if(!love)solid(star(),ink,0,0,-.043,.184*r,.087);
+      solid(love?heart():star(),love?'#e62552':'#ffbe24',0,0,-.038,.148*r,.089);
+      if(love)part('#fff2ed',-.067*r,.068*r,.054,.024*r,.017*r,.009);
+    }else if(['Sleepy','Joyful'].includes(p.mood)||p.mood==='Wink'&&s===1){
+      const lift=p.mood==='Sleepy'?-.052:.071;
+      line(ink,[[-.114*r,0,.015],[0,lift*r,.02],[.114*r,0,.015]],.027*r);
+    }else{
+      part(p.iris,0,0,0,.101*r,.154*r,.065);
+      part('#ffffff',-.025,.052,.061,.026,.026,.015);
+    }
     parent=face;
     const tilt=p.brows==='Angled'?.06:p.mood==='Sad'?-.055:0;
     line(p.browColor||hair,[-1,0,1].map(t=>{
@@ -258,8 +346,8 @@ export function character(p){
     const cheek=s*.55*w;
     if(p.cheeks==='Blush')part(new T.Color(skin).lerp(new T.Color('#ff6774'),.42),cheek,.43,z(cheek,.43),.128,.059,.028).rotation.y=s*.6;
     if(p.cheeks==='Freckles')for(let i=0;i<6;i++){
-      const u=cheek+(i%3-1)*.075,v=.414+Math.sin(i*4)*.06;
-      part('#954d33',u,v,z(u,v),.018,.018,.018);
+      const u=cheek+s*((i%3-1)*.083+(i<3?-.021:.015)),v=.415+(i<3?.036:-.036)+.016*Math.sin(i*4);
+      part(new T.Color(skin).multiplyScalar(.37),u,v,z(u,v)+.006,.021,.021,.021);
     }
     if(p.frames!=='None'){
       const shade=p.frames==='Shades',clear=p.frames==='Crystal';
