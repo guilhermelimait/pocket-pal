@@ -41,29 +41,31 @@ export function character(p){
   part(shirt,0,-.34,0,.48,.16,.43);
   if(!skirt)shape(lower,[[0,-1.35],[.36,-1.34],[.51,-1.27],[.56,-1.14],[.55,-1.01],[0,-1.01]],.72);
   if(skirt){
-    // Closed tailored shell. Each row describes height, side radius,
-    // front depth and fold amplitude. Ease the hem forward over bent knees.
+    // A level hem and a shallow front panel. Spread knee clearance across
+    // the width of the lap instead of pushing out the center of the skirt.
     const n=96,folds=p.cut==='Smooth'?0:p.cut==='Flared'?8:12;
-    const flare=p.cut==='Flared'?.065:0;
-    const ease=seated?.205:wide?.126:0;
-    const hem=seated?1.365:1.442;
+    const flare=p.cut==='Flared'?.073:0;
+    const hem=seated?1.354:1.45;
     const rings=[
-      [.986,.551,.406,0],[1.046,.611,.463,.006],
-      [1.124,.633,.485,.014],[1.235,.665+flare*.32,.506,.023],
-      [hem-.055,.704+flare*.84,.542,.036],[hem-.017,.715+flare,.55,.039],
-      [hem,.711+flare,.547,.038],[hem+.005,.684+flare,.52,.034],
-      [hem-.055,.643+flare,.49,.024],[1.163,.517,.365,.006]
+      [.986,.551,.406,0],[1.046,.611,.463,.003],
+      [1.124,.628,.467,.009],[1.227,.65+flare*.27,.472,.016],
+      [hem-.055,.686+flare*.81,.483,.024],[hem-.017,.695+flare,.487,.027],
+      [hem,.695+flare,.487,.027],[hem+.005,.675+flare,.466,.024],
+      [hem-.055,.643+flare,.443,.017],[1.163,.517,.365,.004]
     ];
     const positions=[],indices=[];
     rings.forEach(([h,rx,rz,amp],row)=>{
       for(let j=0;j<n;j++){
         const a=2*PI*j/n,front=Math.cos(a),side=Math.sin(a);
-        const fold=folds?amp*(Math.cos(folds*a)-.19*Math.cos(2*folds*a)):0;
-        const f=Math.min(1,Math.max(0,(h-.986)/.20));
+        const fold=folds?-amp*Math.cos(folds*a):0;
+        const t=Math.min(1,Math.max(0,(h-1.046)/(seated?.132:.209)));
+        const ease=t*t*(3-2*t);
+        const lap=front>0?ease*(seated?1:wide?.78:0):0;
         const drape=(rx+fold)*side;
-        const depth=(rz+fold)*front+ease*f*Math.max(0,front)**.65;
-        const y=-h+.012*fold/.04+f*(seated?.056:0)*Math.max(0,front);
-        positions.push(drape,y,depth);
+        const flat=Math.sqrt(Math.sqrt(Math.max(0,1-side**4)));
+        const profile=front+lap*(flat-front);
+        const depth=(rz+lap*.084+fold*.54)*profile;
+        positions.push(drape,-h,depth);
         const k=row*n+j,next=row*n+(j+1)%n;
         if(row)indices.push(k-n,k,next,next,next-n,k-n);
       }
@@ -162,8 +164,8 @@ export function character(p){
     for(const s of [-1,1])solid(star(),accent,s*.255,-.705+s*.095,.39,.052,.059);
   }
   // Original block lettering with individually drawn strokes.
-  if(['Nike','Vans'].includes(p.pattern)){
-    const strokes={N:'06 00 46 40',I:'00 40|20 26|06 46',K:'00 06|40 03 46',E:'40 00 06 46|03 33',
+  if(['LIKE','FANS'].includes(p.pattern)){
+    const strokes={L:'00 06 46',F:'06 00 40|03 33',N:'06 00 46 40',I:'00 40|20 26|06 46',K:'00 06|40 03 46',E:'40 00 06 46|03 33',
       V:'00 26 40',A:'06 20 46|14 34',S:'40 10 01 02 13 33 44 45 36 06'};
     [...p.pattern.toUpperCase()].forEach((letter,i)=>{
       for(const path of strokes[letter].split('|')){
@@ -201,7 +203,7 @@ export function character(p){
   }
   if(p.bag==='Shoulder bag'){
     // Both ends terminate inside the side tabs, including on wider torsos.
-    const depth=skirt?(seated?.723:wide?.655:.568):.562;
+    const depth=skirt?(seated?.638:wide?.589:.558):.562;
     const satchel=joint(trunk,-.458,-1.114,depth);satchel.name='Shoulder bag';
     parent=satchel;
     panel(leather,0,0,0,.547,.405,.196,.075);
@@ -234,17 +236,18 @@ export function character(p){
     part(leg,0,0,0,radius,radius,radius);
     if(bare){parent=hip;part(skin,0,-.246,0,.158,.147,.158);parent=knee}
     // End the fabric inside the boot, without the external denim cuff.
-    const hem=boot?.145:.272;
+    const hem=boot&&!(skirt&&seated)?.145:.272;
     shape(leg,[[0,-hem],[radius*.8,-hem],[radius*.94,-hem+.035],
       [radius,-.025],[radius,0],[0,.025]],1.02);
     if(boot){
       // Shaft and rim follow the tibia. The rounded ankle overlaps the shoe
       // throughout flexion, while the sole can stay planted independently.
       const rim=new T.Color(p.sole).multiplyScalar(.69);
-      shape(p.sole,[[0,-.328],[.169,-.323],[.201,-.287],[.214,-.155],
-        [.221,-.096],[.211,-.081],[0,-.081]],1.04).name='boot-shaft';
+      const cuff=skirt&&seated?.145:0;
+      shape(p.sole,[[0,-.328],[.169,-.323],[.201,-.287],[.214,-.155-cuff*.7],
+        [.221,-.096-cuff],[.211,-.081-cuff],[0,-.081-cuff]],1.04).name='boot-shaft';
       shape(rim,[[0,-.138],[.226,-.138],[.233,-.128],[.233,-.083],
-        [.224,-.071],[0,-.071]],1.04);
+        [.224,-.071],[0,-.071]],1.04).position.y=-cuff;
     }else if(p.bottom==='Jeans'){
       box('#d39761',s*.18,-.116,.038,.012,.093,.017);
       shape(new T.Color(p.pants).lerp(new T.Color('#ffffff'),.29),

@@ -1,4 +1,4 @@
-import {studio} from './model.js?v=43';
+import {studio} from './model.js?v=44';
 const $=id=>document.getElementById(id);
 import {actions} from './motion.js?v=43';
 import {icon} from './icons.js?v=42';
@@ -62,7 +62,7 @@ const settings={
   bottom:['Bottom','Pants','Jeans','Shorts','Skirt','Dress'],
   shoes:['Shoes','Sneakers','Boots','Sandals'],
   sole:['Shoe color','#fff9ec','#313048','#ae572d','#679ea3','#f48265'],
-  pattern:['Shirt design','Plain','Stripes','Dots','Heart','Star','Nike','Vans','Checkers','Astronaut','Bolt'],
+  pattern:['Shirt design','Plain','Stripes','Dots','Heart','Star','LIKE','FANS','Checkers','Astronaut','Bolt'],
   accent:['Outfit accent','#faad41','#394971','#c25b41','#99ceaf','#f7cced','#ebebf3'],
   hat:['Headwear','None','Cap','Beanie','Headphones'],
   bag:['Bag','None','Backpack','Shoulder bag','Handbag'],
@@ -117,7 +117,7 @@ let offset=0;
 const originalCounts={mood:5,top:4,pattern:5};
 for(const key of tileKeys)for(const value of settings[key].slice(1,1+(originalCounts[key]??settings[key].length)))tilePositions.set(key+value,offset++);
 const rows=Math.ceil(offset/10);
-const collection=['mood','cheeks','top','pattern'];
+const collection=['mood','cheeks','top','pattern','bottom','cut'];
 const cards=collection.flatMap(k=>settings[k].slice(1).map(v=>k+v));
 function element(tag,parent,cls,text){
   const node=document.createElement(tag);node.className=cls||'';
@@ -193,9 +193,9 @@ function panel(){
           const preview=element('span',b,'preview');
           if(collection.includes(key)){
             const i=cards.indexOf(key+value);
-            preview.style.backgroundImage="url('collection.webp?v=42')";
-            preview.style.backgroundSize='1000% 300%';
-            preview.style.backgroundPosition=i%10*100/9+'% '+Math.floor(i/10)*50+'%';
+            preview.style.backgroundImage="url('collection.webp?v=44')";
+            preview.style.backgroundSize='1000% 400%';
+            preview.style.backgroundPosition=i%10*100/9+'% '+Math.floor(i/10)*100/3+'%';
           }else if(detail){
             const offset=extraTiles.slice(0,extraTiles.indexOf(key)).reduce((count,k)=>count+settings[k].length-1,0);
             preview.style.backgroundImage="url('details.webp?v=43')";
@@ -265,6 +265,8 @@ $('json').onchange=async e=>{
     const data=JSON.parse(await file.text());
     if(![1,3,4,5].includes(data.version)||!data.avatar||!['skin','shirt','hair','style'].every(k=>Object.hasOwn(data.avatar,k)))throw Error();
     function restore(saved){
+      if(saved.pattern==='Nike')saved.pattern='LIKE';
+      if(saved.pattern==='Vans')saved.pattern='FANS';
       const base=validate(saved,defaults);
       if(data.version<5){
         base.browColor=base.hair;
@@ -296,7 +298,7 @@ for(const id of ['gif','video','stl','mf'])$(id).onclick=async()=>{
   try{
     const movie=id==='gif'||id==='video';
     const blob=movie?await scene.movie(id,progress):
-      await (await import('./print.js?v=43')).figurine(p,+$('mm').value,$('name').value,id==='mf',progress);
+      await (await import('./print.js?v=44')).figurine(p,+$('mm').value,$('name').value,id==='mf',progress);
     const ext=id==='video'?(blob.type.includes('mp4')?'mp4':'webm'):id==='mf'?'3mf':id;
     const url=URL.createObjectURL(blob);download('pocket-pal.'+ext,url);
     setTimeout(()=>URL.revokeObjectURL(url),60000);$('status').textContent='Export ready · '+ext.toUpperCase();
